@@ -13,6 +13,8 @@ import SecurityOverview from '@site/src/components/SecurityOverview';
 
 银行要拦住一笔未经授权的转账，也要让其他客户照常付款。如果一道检查出了错，下一道还能不能守住？即使没守住，损失能限制在什么范围，业务多久能恢复？这几件事，是我判断安全水位的依据。
 
+如果刚看到同行被攻击，团队人手又有限，可以从[AI 攻击下，企业该如何做？](/enterprise-ai-defense)开始。用一份订单查清数据流向，安排第一周的防护和止损演练。
+
 ## 如何建设高等级安全体系？ {/* #按建设问题开始 */}
 
 <SecurityOverview />
