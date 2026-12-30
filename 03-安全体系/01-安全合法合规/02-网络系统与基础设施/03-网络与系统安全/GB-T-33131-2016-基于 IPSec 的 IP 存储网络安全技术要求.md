@@ -10,4 +10,6 @@ standard_source: true
 
 [返回主题目录](./index.md) · [官方来源](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=8192B4EA5D1D7F6CAB67E2A634BBC742)
 
+> **阅读提示**　同一份存储网络图里同时出现 iSCSI 和 FCIP，审查材料该怎样拆分？先核对[总体要求](#51-总体要求)，再分别进入[iSCSI](#6-基于-ipsec-的-iscsi-安全)和[FCIP](#7-基于-ipsec-的-fcip-安全)。按每段链路的端点和协议归档，别把一段的验收结果复制给另一段。
+
 <!-- @include ./原文/_GB-T-33131-2016-原文转写.md -->
