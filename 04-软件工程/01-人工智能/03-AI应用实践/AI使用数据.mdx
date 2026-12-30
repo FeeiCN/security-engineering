@@ -15,4 +15,6 @@ import LLMUsageDashboard from '@site/src/components/LLMUsageDashboard';
 
 数据口径：面板汇总当前已接入的 MiniMax、OpenAI 和 Anthropic 用量快照。各平台的观察起点与数据完整度不同，累计值只覆盖已经同步的日期；`0` 也可能表示暂无可用记录，不能据此比较平台能力或推断账号全量。
 
+比较两个平台时，只取双方都有记录的日期，并注明覆盖了多少天。某平台从月中才同步，前半个月的空白就不能算作零用量。即便日期对齐，用量变化也不能直接说明节省了多少工时。
+
 <LLMUsageDashboard />
