@@ -144,6 +144,8 @@ ESP-IDF v5.3.4 的 ESP32 Flash Encryption 文档说明了片外 Flash 加密，�
 
 ## 克隆是否成功，要到依赖身份的服务验证
 
+售后换机时，用户账号可以保留，新旧设备的身份却需要分别登记。把原设备停用和替换设备启用作为两项独立操作。原机遗失或损坏时，停用流程仍应能从服务端完成，不能等旧设备上线确认。用换机工单关联新旧设备编号，分别核对旧身份失效回执和新设备第一次正常同步的记录。
+
 复制证书文件不一定完成克隆；若没有对应私钥，就无法证明持有身份。即使握手成功，服务端也可能限制该身份只能使用特定设备名称和资源。
 
 AWS IoT Core 的 Thing policy variables 文档给出了一个具体例子：设备注册关系、证书关联、连接的 client ID 与策略变量需要匹配；其中 IsAttached 可用于约束身份与注册设备的关联。实际行为取决于证书关联模式和策略配置。[AWS IoT 设备策略变量](https://docs.aws.amazon.com/iot/latest/developerguide/thing-policy-variables.html)

@@ -192,4 +192,4 @@ jobs:
 
 该漏洞在由[GitHub安全实验室发布](https://securitylab.github.com/research/github-actions-preventing-pwn-requests/)，并作为通用风险，有兴趣可以看看几个实际的案例详情[GHSL-2021-033](https://securitylab.github.com/advisories/GHSL-2021-033-game-ci-workflows/)、[GHSL-2020-364](https://securitylab.github.com/advisories/GHSL-2020-364-apache-incubator-superset-workflow/)、[GHSL-2021-005](https://securitylab.github.com/advisories/GHSL-2021-005-openrefine-workflows/)、[GHSL-2021-003](https://securitylab.github.com/advisories/GHSL-2021-003-alisw-workflows/)。
 
-该漏洞同样存在一个通用的业务逻辑风险：**一些风险是技术手段无法规避了，依赖给研发的一些安全要求和提示，但研发往往是按照自己对于安全的认识去开发逻辑的** 。一个安全要求不同的研发有不同的处境、不同的研发想看的并不一样、接受度也不一样。一旦将安全选择交给研发，一切都变得不安全了。
+代码评审时，先把需要人工判断的业务条件写清楚。例如，外部贡献可以触发普通检查，能否发布制品则取决于独立的发布授权。让仓库维护者预先设定权限边界，新项目可以沿用同一套默认规则。审批完成后如果提交内容发生变化，应明确哪些检查需要重新执行，哪些批准已不再适用于当前版本。抽取一次发布记录，对照获批提交、检查实际运行的提交以及发布制品对应的版本，查明差异后再放行。

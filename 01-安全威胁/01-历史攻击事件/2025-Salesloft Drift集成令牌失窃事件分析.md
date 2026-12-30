@@ -68,4 +68,8 @@ Cloudflare 的日志记录了 8 月 17 日 11:11:56 至 11:15:18 UTC 的批量�
 
 排障时贴进工单的日志或请求信息，可能夹带仍能访问客户系统的授权材料。GTIG 观察到攻击者在外泄数据中寻找 AWS 密钥、密码和 Snowflake 相关令牌。Cloudflare 从外泄文本中找到的 104 个平台 API 令牌，说明凭据也会出现在工单正文里。客服资料中的凭据暴露也见于另一种载体，即 Okta 客服系统中的排障附件。[GTIG 技术通告](https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift) · [Cloudflare 复盘](https://blog.cloudflare.com/response-to-salesloft-drift-incident/) · [Okta 客服系统案例](/okta-support-session-theft-incident)
 
-Cloudflare 禁用了 Drift 用户，撤销相关客户端凭据，断开 Salesforce 第三方集成并轮换凭据，于 9 月 2 日通过邮件和控制台通知受影响客户。Salesloft 随后披露了凭据轮换、GitHub 访问加固和权限审查等措施。撤销 Drift 的访问可以阻止后续读取。工单中已暴露的凭据由各自的资源系统验证，需要分别撤销并核对使用记录。以短时、限范围的诊断授权代替长期密钥，并在工单保存前识别和移除秘密，可以减少下一次外泄带来的凭据暴露。[Cloudflare 复盘](https://blog.cloudflare.com/response-to-salesloft-drift-incident/) · [Salesloft 调查摘要](https://trust.salesloft.com/?uid=Drift%2FSalesforce+Security+Notification)
+Cloudflare 禁用了 Drift 用户，撤销相关客户端凭据，断开 Salesforce 第三方集成并轮换凭据，于 9 月 2 日通过邮件和控制台通知受影响客户。Salesloft 随后披露了凭据轮换、GitHub 访问加固和权限审查等措施。撤销 Drift 的访问可以阻止后续读取。工单中已暴露的凭据由各自的资源系统验证，需要分别撤销并核对使用记录。
+
+处置同类事件时，可以按工单编号把待撤销项交给对应的资源管理员，只传递识别凭据所需的标识。若同一凭据出现在多份工单中，先按资源系统分配的凭据编号合并，再将撤销回执关联回每一份工单。日常排障尽量使用短时、限范围的诊断授权，在工单保存前移除长期凭据。
+
+[Cloudflare 复盘](https://blog.cloudflare.com/response-to-salesloft-drift-incident/) · [Salesloft 调查摘要](https://trust.salesloft.com/?uid=Drift%2FSalesforce+Security+Notification)
