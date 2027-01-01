@@ -9,11 +9,13 @@ published_at: '2027-01-01'
 
 # 2025 年 React Server Components CVE-2025-55182：未经认证远程代码执行
 
-2025 年 11 月 29 日，Lachlan Davidson 向 Meta 报告了 React Server Components（RSC）的远程代码执行漏洞 React2Shell（CVE-2025-55182）。[React 团队于 12 月 3 日披露并修复](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。如果服务端用受影响的 `react-server-dom-*` 包解码外部请求，未登录用户就可能以服务账号执行任意代码。即使业务没有编写服务端函数，框架也可能启用这条路径。
+## 漏洞概述
 
-**利用代码已公开**，[AWS](https://aws.amazon.com/blogs/security/china-nexus-cyber-threat-groups-rapidly-exploit-react2shell-vulnerability-cve-2025-55182/) 和 [Google](https://cloud.google.com/blog/topics/threat-intelligence/threat-actors-exploit-react2shell-cve-2025-55182) 均观察到在野攻击。三个 React 分支的首次修复版为 **19.0.1、19.1.2、19.2.1**，内置这些包的框架另有修复版本。
+2025 年 11 月 29 日，Lachlan Davidson 向 Meta 报告了 React Server Components（RSC）的远程代码执行漏洞 React2Shell（CVE-2025-55182）。[React 团队于 12 月 3 日披露并修复](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。如果服务端用受影响的 `react-server-dom-*` 包解码外部请求，未登录用户就可能以服务账号执行任意代码。即使业务没有编写服务端函数，框架也可能启用这条路径。**利用代码已公开**，[AWS](https://aws.amazon.com/blogs/security/china-nexus-cyber-threat-groups-rapidly-exploit-react2shell-vulnerability-cve-2025-55182/) 和 [Google](https://cloud.google.com/blog/topics/threat-intelligence/threat-actors-exploit-react2shell-cve-2025-55182) 均观察到在野攻击。三个 React 分支的首次修复版为 **19.0.1、19.1.2、19.2.1**，内置这些包的框架另有修复版本。
 
-## 没写过 Server Function 的项目也要查什么
+## 影响范围与处置优先级
+
+### 没写过 Server Function 的项目也要查什么
 
 **先处理允许外部请求进入 RSC 解码器的服务，尤其是能访问生产数据的实例。** 预览站和旧部署如果共用生产凭据，也要一起处理。只发布静态文件的站点没有服务端解码进程，可以从这次应急升级中排除。
 
@@ -38,13 +40,11 @@ published_at: '2027-01-01'
 | 使用 App Router 的 15.0 至 15.5 稳定分支 | 各分支首次修复版依次为 15.0.5、15.1.9、15.2.6、15.3.6、15.4.8、15.5.7 |
 | 使用 App Router 的 16.0 稳定分支 | 首次修复版为 16.0.7 |
 
-## 结算服务还没升级，能先切走流量吗
+## 自查方法
 
-[Next.js 公告](https://nextjs.org/blog/CVE-2025-66478)没有给出能替代升级的配置。先在流量入口摘掉受影响的实例，把请求切到确认已修复的版本。如果没有可接替的实例，临时关闭受影响的服务并返回静态维护页，期间用户无法结算。核对入口访问日志和各实例的请求量，确认旧部署也已停止接收外部请求。
+### 核对锁文件、实际依赖和交付包
 
-### 从依赖更新到恢复结算
-
-以 npm 管理的单个 Next.js 应用为例。按维护分支选择已覆盖本次漏洞和[后续修复](https://nextjs.org/blog/security-update-2025-12-11)的受支持版本，更新框架依赖和锁文件，提交后由 CI 重新安装依赖、构建并打包。在 CI 安装依赖的应用根目录运行以下命令。
+以 npm 管理的单个 Next.js 应用为例，在 CI 安装依赖的应用根目录运行以下只读命令。
 
 ```bash
 npm ls next --depth=0 --package-lock-only
@@ -70,9 +70,9 @@ node -p "require('./node_modules/next/package.json').version"
 - **部署版本**。在部署平台查看各个接收流量的实例，将制品编号或镜像摘要与本次发布记录逐一比对。
 - **业务路由**。混用两套路由时，打开这次发布的 [`next build` 日志](https://nextjs.org/docs/app/api-reference/cli/next#next-build-options)，在 `Route (app)` 和 `Route (pages)` 下分别找业务路径，再对照部署平台的路由配置确认实际由哪个服务处理。比如首页和结算页分属两个服务，就要分别核对两次部署。
 
-恢复流量前，用测试订单走一次“账单地址与送货地址相同”的结算流程，核对订单里的城市和地址。新实例通过检查后逐步放量，观察结算失败率。回滚也要选已修复的构建。
+## 漏洞原理与利用条件
 
-## 从一次结算请求看服务端怎样还原参数
+### 从一次结算请求看服务端怎样还原参数
 
 用户勾选“账单地址与送货地址相同”后，服务端要从结算参数里读出账单城市。React 用 Flight 协议传递这些数据，地址和订单可以分块到达。
 
@@ -94,11 +94,11 @@ node -p "require('./node_modules/next/package.json').version"
 
 如果订单先到，地址块 A 还没到，解码器必须先记下该把结果填到哪里。等依赖就绪，框架再调用之前登记的处理方法。JavaScript 有相应的[异步结果解析规则](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/resolve)，一个对象若有可调用的 `then` 方法，运行时可以通过它接收结果。单纯写入一个同名字符串不会让字符串变成函数。
 
-## 对象自己的字段和继承来的方法
+### 对象自己的字段和继承来的方法
 
 JavaScript 读取属性时，会先查对象自身，再沿原型链查找。假设地址块 A 的原型提供了默认地区名 `regionLabel`，程序就能读到这个值，尽管请求里只写了 `city`。正常编程依赖这种行为，但通信协议的字段范围要窄得多。**服务端能从对象上读到某个值，不代表发件人有权引用它。**
 
-### 框架如何区分已经到达和仍需等待的数据
+#### 框架如何区分已经到达和仍需等待的数据
 
 [React 19.2.1 的 `getOutlinedModel`](https://github.com/facebook/react/blob/v19.2.1/packages/react-server/src/ReactFlightReplyServer.js#L839-L891)在读取下一段路径前，先判断当前值是否为内部的 `ReactPromise`。如果是，它先处理数据块的状态。
 
@@ -123,7 +123,7 @@ flowchart TD
 
 图中实线表示正常数据关系，虚线标出越界引用及修复位置。图据 [React 对 FlightReplyServer 的修订](https://github.com/facebook/react/pull/35277)和 [React 安全公告](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。
 
-### `getOutlinedModel` 读到的究竟是谁的属性
+#### `getOutlinedModel` 读到的究竟是谁的属性
 
 对照 [React 19.2.0 的引用解析循环](https://github.com/facebook/react/blob/v19.2.0/packages/react-server/src/ReactFlightReplyServer.js#L575-L592)和 [19.2.1 的同一分支](https://github.com/facebook/react/blob/v19.2.1/packages/react-server/src/ReactFlightReplyServer.js#L879-L891)。`value` 保存当前解析到的对象，`path[i]` 是这一步要查的字段名。下面只保留更新 `value` 的语句，省略异步等待和错误处理。
 
@@ -140,25 +140,49 @@ if (typeof value === 'object' && hasOwnProperty.call(value, name)) {
 
 回到结算请求。读 `city` 时，两版都会把 `value` 更新为“示例市”。读 `regionLabel` 时，旧版取到继承值，修复版的 `hasOwnProperty` 返回假，跳过这次赋值。循环仍会继续。
 
-### 这段代码能证明什么
+#### 这段代码能证明什么
 
 如果旧版读到的只是一个继承来的地区名，结果是多读了一段字符串，不会执行代码。问题在于 JavaScript 对象的属性也可以是方法。超出模型的引用一旦被当作有效结果传给后续处理，原本只该由框架决定的行为就可能受到外部数据影响。这里需要同时区分两项结论。
 
 - **代码对照可以直接验证的变化**是哪些值能进入下一步引用解析。无论城市立即可用还是稍后填回，发送方都不应该借一次字段查找选中原型上的方法。
 - **未经认证的远程代码执行**由 [React 官方公告](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)确认。[修复说明](https://github.com/facebook/react/pull/35277)还涉及循环引用和延迟错误处理。
 
-回到结算页，业务代码能检查城市是否在配送范围内，却管不到解码器取值时沿用了哪些对象。审查类似的反序列化逻辑时，可以给地址对象加一个只在原型上存在的普通地区名，分别让地址立即到达和稍后到达。两次都应读到对象自己的城市字段，都不应把继承来的地区名填入账单。
+## 入侵排查
 
-## 修复了服务，还要轮换密钥吗
-
-[Next.js 官方公告](https://nextjs.org/blog/CVE-2025-66478)建议，即使日志里没发现入侵证据，也要在修复并重新部署受影响的应用后轮换全部密钥。如果应用在美国太平洋时间 2025 年 12 月 4 日 13 时（北京时间 12 月 5 日 5 时）仍在线且未修复，应优先轮换最关键的密钥。
-
-等旧实例下线后再把新密钥交给新实例。以数据库为例，确认应用能用新凭据建立连接，撤销旧凭据，再从数据库会话记录核对旧连接是否仍然有效。
-
-## 业务日志里没有订单，怎么回查入侵
+### 业务日志里没有订单，怎么回查入侵
 
 [CISA 于 2025 年 12 月 5 日将该漏洞列入已知遭利用目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-55182)。解码发生在业务函数之前，日志里可能根本没有订单号。
 
 从首个受影响版本上线到最后一个旧实例下线，按请求时间、请求编号和后端实例关联入口日志与应用日志。再按实例和时间核对进程审计里的父进程、异常子进程和外联记录，查云审计中该服务身份新增的授权和数据访问。单次解码报错也可能来自损坏的请求。
 
+如果没有保留进程审计，入口日志只能帮助确认哪些实例收到了请求，不能据此排除服务进程执行过异常操作。
+
+## 临时止血与正式修复
+
+### 结算服务还没升级，能先切走流量吗
+
+[Next.js 公告](https://nextjs.org/blog/CVE-2025-66478)没有给出能替代升级的配置。先在流量入口摘掉受影响的实例，把请求切到确认已修复的版本。如果没有可接替的实例，临时关闭受影响的服务并返回静态维护页，期间用户无法结算。核对入口访问日志和各实例的请求量，确认旧部署也已停止接收外部请求。
+
+### 从依赖更新到部署新版本
+
+按维护分支选择已覆盖本次漏洞和[后续修复](https://nextjs.org/blog/security-update-2025-12-11)的受支持版本，更新框架依赖和锁文件，提交后由 CI 重新安装依赖、构建并打包。
+
+对照自查时记录的实例清单，逐一核实新制品已替换旧版本。尚未完成替换的实例继续留在流量池外。
+
+## 失陷后处置与修复验证
+
 若确认出现未经授权的执行，隔离实例，保存日志和部署记录，从可信构建重新部署。撤销可疑会话和新增授权，复核同一服务身份在其他资源上的活动，确认旧授权已失效。
+
+### 修复了服务，还要轮换密钥吗
+
+[Next.js 官方公告](https://nextjs.org/blog/CVE-2025-66478)建议，即使日志里没发现入侵证据，也要在修复并重新部署受影响的应用后轮换全部密钥。如果应用在美国太平洋时间 2025 年 12 月 4 日 13 时（北京时间 12 月 5 日 5 时）仍在线且未修复，应优先轮换最关键的密钥。
+
+等旧实例下线后再把新密钥交给新实例。以数据库为例，确认应用能用新凭据建立连接，撤销旧凭据，再从数据库会话记录核对旧连接是否仍然有效。
+
+### 恢复结算前检查什么
+
+恢复流量前，用测试订单走一次“账单地址与送货地址相同”的结算流程，核对订单里的城市和地址。新实例通过检查后逐步放量，观察结算失败率。回滚也要选已修复的构建。
+
+## 预防同类漏洞
+
+回到结算页，业务代码能检查城市是否在配送范围内，却管不到解码器取值时沿用了哪些对象。审查类似的反序列化逻辑时，可以给地址对象加一个只在原型上存在的普通地区名，分别让地址立即到达和稍后到达。两次都应读到对象自己的城市字段，都不应把继承来的地区名填入账单。
