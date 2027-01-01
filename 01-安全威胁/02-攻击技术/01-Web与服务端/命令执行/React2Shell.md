@@ -9,7 +9,7 @@ published_at: '2027-01-01'
 
 # 2025 年 React Server Components CVE-2025-55182：未经认证远程代码执行
 
-2025 年 12 月 3 日，[React 团队](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)披露了 React2Shell。受影响的服务器在还原客户端提交的数据时，可能在业务函数执行前就运行攻击者控制的代码，无需登录。官方当天发布了修复版本。[Google 威胁情报团队](https://cloud.google.com/blog/topics/threat-intelligence/threat-actors-exploit-react2shell-cve-2025-55182)随后观察到多个攻击团伙利用该漏洞投放恶意程序。
+2025 年 11 月 29 日，Lachlan Davidson 向 Meta 报告了 React Server Components 的远程代码执行漏洞 React2Shell（CVE-2025-55182），[React 团队于 12 月 3 日披露并修复](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。使用受影响的 `react-server-dom-*` 包且能接收 RSC 请求的服务，即使没有自行编写 Server Function，也可能让未登录的攻击者以服务账号执行任意代码。**已有公开利用代码和在野攻击**，[AWS](https://aws.amazon.com/blogs/security/china-nexus-cyber-threat-groups-rapidly-exploit-react2shell-vulnerability-cve-2025-55182/) 和 [Google](https://cloud.google.com/blog/topics/threat-intelligence/threat-actors-exploit-react2shell-cve-2025-55182) 均观察到实际利用。受影响的 19.0、19.1、19.2 分支分别从 **19.0.1、19.1.2、19.2.1** 起修复此漏洞。
 
 ## 没写过 Server Function 的项目也要查什么
 

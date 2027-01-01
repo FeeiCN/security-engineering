@@ -9,7 +9,7 @@ published_at: '2027-01-01'
 
 # 2026 年 mod_php CVE-2026-151113 与 CVE-2026-150630：请求中止后可能执行任意代码
 
-2026 年 12 月 17 日，PHP 披露了两项影响 Apache 模块 `mod_php` 的严重漏洞。第一项已有未经认证执行命令的演示，第二项在特定页面包含关系下可能泄露内存或执行代码。两者均已有补丁。截至 2027 年 1 月 1 日，所引公告没有报告真实受害案例。若站点通过 PHP-FPM 或 PHP-CGI 处理请求，这两条进程内调用路径不成立。
+2026 年 12 月 17 日，PHP 披露两项 `mod_php` 内存安全漏洞。notr1ch、n132 和 aquat1ca 报告的 [CVE-2026-151113](https://github.com/php/php-src/security/advisories/GHSA-6mvj-rw88-vq2q) 可在 PHP 错误页引发内部重定向时被未登录用户触发。另一项 [CVE-2026-150630](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r) 需要能让嵌套 PHP 子请求异常中止，公告未列报告人。两项均已在特定环境验证可用 Apache 工作进程权限执行命令。[公开样例](https://asec.ahnlab.com/en/97277/)分别演示了**前者崩溃、后者在测试应用中执行命令**，未核实在野利用。首次修复版本为 **8.2.37、8.3.38、8.4.29、8.5.14、8.6.1**，PHP-FPM 和 PHP-CGI 不受这两条路径影响。
 
 ## 先查谁在执行 PHP
 

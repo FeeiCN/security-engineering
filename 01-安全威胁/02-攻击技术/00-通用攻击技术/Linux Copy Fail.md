@@ -9,7 +9,7 @@ published_at: '2027-01-01'
 
 # 2026 年 Linux 内核 CVE-2026-31431：Copy Fail 可将本地普通用户提升为 root
 
-2026 年 4 月 29 日公开的 Copy Fail 让普通本地用户有机会修改只读文件在内存中的内容，进而取得 root 权限。[研究团队](https://copy.fail/)在多个发行版上演示了提权，[CISA](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-31431)于 5 月 1 日将其列入已知遭利用漏洞目录。Linux 内核已有修复。判断一台机器是否仍受影响，要看正在运行的内核，以及低权限进程能否使用有缺陷的接口。
+2026 年 3 月 23 日，[Theori 团队](https://theori.io/news/b4f3a408-ed43-441e-844d-4e59259e5a7b)向 Linux 内核安全团队报告了用 Xint Code 发现的 Copy Fail（CVE-2026-31431），[4 月 29 日公开披露](https://copy.fail/)。能在受影响主机上运行代码并使用 `AF_ALG` 相关接口的普通用户，可能借 `algif_aead` 改写只读文件的页缓存，进而取得 root 权限。**本地提权代码已公开**，[CISA 于 5 月 1 日确认存在在野利用](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-31431)。上游修复提交为 `a664bf3d603d`，[Ubuntu 22.04、24.04、25.10 的标准 linux 包](https://ubuntu.com/security/CVE-2026-31431)分别在 **5.15.0-179.189、6.8.0-117.117、6.17.0-29.29** 修复，云内核和 HWE 分支需另查。
 
 ## 哪些工作负载有机会接触内核接口
 
