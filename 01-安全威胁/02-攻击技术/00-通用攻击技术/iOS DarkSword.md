@@ -9,7 +9,11 @@ published_at: '2027-01-01'
 
 # 2026 年 iOS DarkSword：从 CVE-2025-31277 或 CVE-2025-43529 到内核提权
 
-2025 年底，Google 威胁情报团队（GTIG）观察到 iOS 攻击链 DarkSword 并向 Apple 报告。2026 年 3 月 18 日，GTIG 与 [Lookout](https://security.lookout.com/threat-intelligence/article/darksword)、iVerify 协同披露。已分析的样本针对 **iOS 18.4 至 18.7**，用户访问被植入攻击代码的网页就可能遭到攻击。工具共涉及六项漏洞，其中两个网页入口按系统版本择一使用。攻击者可取得内核读写能力，窃取消息和浏览记录。[GTIG 已捕获在野窃密载荷](https://cloud.google.com/blog/topics/threat-intelligence/darksword-ios-exploit-chain)，3 月 23 日又有[利用工具包外泄的报道](https://techcrunch.com/2026/03/23/someone-has-publicly-leaked-an-exploit-kit-that-can-hack-millions-of-iphones/)。按补丁记录推断，**iOS 18.7.2** 修复的两处内核缺陷足以打断已分析的链。GTIG 确认到 **iOS 26.3** 六项均已有修复。设备应安装当前可用的最新安全更新。
+访问一个被植入恶意代码的网站，iPhone 上的消息和浏览记录就可能外泄。2025 年底，Google 威胁情报团队（GTIG）观察到 DarkSword 攻击链并向 Apple 报告。[GTIG 的调查](https://cloud.google.com/blog/topics/threat-intelligence/darksword-ios-exploit-chain)发现，曾使用 Coruna 的 UNC6353 又把 DarkSword 用在了水坑攻击中。攻击者把代码放在目标人群常去的网站上，等他们访问。
+
+2026 年 3 月 18 日，GTIG 与 [Lookout](https://security.lookout.com/threat-intelligence/article/darksword)、iVerify 协同披露。调查人员已捕获在野窃密载荷，3 月 23 日又有[利用工具包外泄的报道](https://techcrunch.com/2026/03/23/someone-has-publicly-leaked-an-exploit-kit-that-can-hack-millions-of-iphones/)。
+
+**优先排查投放期间访问过涉事网站、当时运行 iOS 18.4 至 18.7 的设备。** 这是已分析样本覆盖的范围。先从设备管理平台的历史清单或更新记录还原访问当天的版本。GTIG 确认，到 iOS 26.3 时六项漏洞均已修复。
 
 ## 六个编号，两个网页入口
 
@@ -24,7 +28,7 @@ published_at: '2027-01-01'
 | CVE-2025-43510 | XNU 写时复制缺陷，影响权限更高的媒体服务 | 18.7.2、26.1 |
 | CVE-2025-43520 | XNU 虚拟文件系统竞争条件，取得内核内存读写能力 | 18.7.2、26.1 |
 
-### 既然 iOS 18.7.2 能打断攻击，为什么 Apple 还要推送 18.7.7？
+### 补丁发布和设备收到更新相隔多久
 
 | iOS 版本 | 样本范围与修复进度 |
 |---|---|
@@ -34,7 +38,11 @@ published_at: '2027-01-01'
 | [18.7.7](https://support.apple.com/en-us/126793) | 相关补丁自 2025 年起陆续发布。2026 年 4 月 1 日，Apple 扩大了自动推送范围 |
 | 26.3 | GTIG 确认，到这个版本六项漏洞均已修复 |
 
-排查时看访问当天的系统版本。升级时按 [Apple 的更新指引](https://support.apple.com/en-us/126776)安装该设备可用的最新版本。
+## 暂时不能更新，怎样保护设备
+
+在“设置 → 通用 → [软件更新](https://support.apple.com/zh-cn/118575)”安装适用于这台设备的最新系统。重启后回到同一页面确认已安装的版本。受管设备还要等管理平台上报新版本，逐台跟进更新失败的设备。
+
+[Apple 确认](https://support.apple.com/zh-cn/126776)，开启锁定模式可以防住这批网页攻击。暂时无法更新时，在“设置 → 隐私与安全性 → [锁定模式](https://support.apple.com/zh-cn/105120)”开启并按提示重启，回到原处确认状态。部分网页功能会受限。更新后仍有被定向攻击风险的用户可以继续保留。
 
 ## 为什么控制网页进程后还要经过 GPU 和媒体服务
 
@@ -112,10 +120,12 @@ flowchart TD
 
 最后一项缺陷发生在内核处理文件系统对象的并发操作时。攻击者利用竞争条件获得物理和虚拟内存读写能力，原先按进程施加的访问限制随之失效。GTIG 识别出 GHOSTBLADE、GHOSTKNIFE 和 GHOSTSABER 三个家族。其中 GHOSTBLADE 会收集消息、浏览记录等数据并外传。
 
-## 怎样判断一台访问过涉事网站的设备
+## 访问过涉事网站，怎样判断有没有数据外泄
 
-先核对访问时间、当时的 iOS 版本和网站投放攻击代码的时段。若访问后紧接着出现与调查报告相符的异常外联，保留代理和设备日志，核查是否有数据传出。
+把代理日志和设备管理记录统一到同一时区，按设备、访问时间和目标域名对照 GTIG 报告。先找投放期间的访问，再看同一设备随后是否联系了报告列出的异常服务。代理记录里的上行字节数能帮助定位传输时段。要判断哪些消息或文件外泄，还需要设备取证或服务端记录。
 
-对已有失陷证据的设备，从可信终端撤销可能外泄的会话，按实际被读取的数据评估风险。
+若收到 [Apple 威胁通知](https://support.apple.com/zh-cn/102174)，从可信设备直接登录 Apple 账户核实。出现失陷迹象时，先让手机离线，保留通知、访问时间和代理日志，联系安全团队取证后再决定是否抹除。用可信设备撤销受影响账号的会话，核对登录设备和新增授权，跟进此后是否仍有异常访问。
 
-假设网页进程已经失陷，图形服务还会自己检查收到的参数吗？如果检查只在网页进程里做，这时就失去了保护。
+## 网页进程失守后，谁还应检查参数
+
+回到三维地图的例子。即使网页进程已经检查过绘图请求，图形服务仍应独立校验参数。回归测试可以同时检查两件事，正常地图能否渲染，超出资源范围的请求能否由图形服务自行拒绝。

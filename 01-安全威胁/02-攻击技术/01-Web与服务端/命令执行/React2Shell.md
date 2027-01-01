@@ -9,11 +9,13 @@ published_at: '2027-01-01'
 
 # 2025 年 React Server Components CVE-2025-55182：未经认证远程代码执行
 
-2025 年 11 月 29 日，Lachlan Davidson 向 Meta 报告了 React Server Components（RSC）的远程代码执行漏洞 React2Shell（CVE-2025-55182）。[React 团队于 12 月 3 日披露并修复](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。如果服务端用受影响的 `react-server-dom-*` 包解码外部请求，未登录用户就可能以服务账号执行任意代码。即使业务没有编写服务端函数，也要核对框架是否启用了这条路径。**利用代码已公开**，[AWS](https://aws.amazon.com/blogs/security/china-nexus-cyber-threat-groups-rapidly-exploit-react2shell-vulnerability-cve-2025-55182/) 和 [Google](https://cloud.google.com/blog/topics/threat-intelligence/threat-actors-exploit-react2shell-cve-2025-55182) 均观察到在野攻击。三个 React 分支的首次修复版为 **19.0.1、19.1.2、19.2.1**，内置这些包的框架另有修复版本。
+2025 年 11 月 29 日，Lachlan Davidson 向 Meta 报告了 React Server Components（RSC）的远程代码执行漏洞 React2Shell（CVE-2025-55182）。[React 团队于 12 月 3 日披露并修复](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。如果服务端用受影响的 `react-server-dom-*` 包解码外部请求，未登录用户就可能以服务账号执行任意代码。即使业务没有编写服务端函数，框架也可能启用这条路径。
+
+**利用代码已公开**，[AWS](https://aws.amazon.com/blogs/security/china-nexus-cyber-threat-groups-rapidly-exploit-react2shell-vulnerability-cve-2025-55182/) 和 [Google](https://cloud.google.com/blog/topics/threat-intelligence/threat-actors-exploit-react2shell-cve-2025-55182) 均观察到在野攻击。三个 React 分支的首次修复版为 **19.0.1、19.1.2、19.2.1**，内置这些包的框架另有修复版本。
 
 ## 没写过 Server Function 的项目也要查什么
 
-同一套 React 代码，部署方式不同，风险也不同。只提供构建好的静态文件时，线上没有解码 RSC 请求的服务进程。部署成服务后，即使业务没写 Server Function，框架也可能接收并解码这类请求。
+**先处理允许外部请求进入 RSC 解码器的服务，尤其是能访问生产数据的实例。** 预览站和旧部署如果共用生产凭据，也要一起处理。只发布静态文件的站点没有服务端解码进程，可以从这次应急升级中排除。
 
 下表根据 React 公告整理，资料截至 2027 年 1 月 1 日，适用于 `react-server-dom-webpack`、`react-server-dom-parcel` 和 `react-server-dom-turbopack` 三个包。
 
@@ -36,9 +38,13 @@ published_at: '2027-01-01'
 | 使用 App Router 的 15.0 至 15.5 稳定分支 | 各分支首次修复版依次为 15.0.5、15.1.9、15.2.6、15.3.6、15.4.8、15.5.7 |
 | 使用 App Router 的 16.0 稳定分支 | 首次修复版为 16.0.7 |
 
-### 升级后，怎么确认交付的是新版本
+## 结算服务还没升级，能先切走流量吗
 
-以 npm 管理的单个 Next.js 应用为例。先对照 [Next.js 后续安全公告](https://nextjs.org/blog/security-update-2025-12-11)核对升级目标，再到 CI 安装依赖的应用根目录运行：
+[Next.js 公告](https://nextjs.org/blog/CVE-2025-66478)没有给出能替代升级的配置。先在流量入口摘掉受影响的实例，把请求切到确认已修复的版本。如果没有可接替的实例，临时关闭受影响的服务并返回静态维护页，期间用户无法结算。核对入口访问日志和各实例的请求量，确认旧部署也已停止接收外部请求。
+
+### 从依赖更新到恢复结算
+
+以 npm 管理的单个 Next.js 应用为例。按维护分支选择已覆盖本次漏洞和[后续修复](https://nextjs.org/blog/security-update-2025-12-11)的受支持版本，更新框架依赖和锁文件，提交后由 CI 重新安装依赖、构建并打包。在 CI 安装依赖的应用根目录运行以下命令。
 
 ```bash
 npm ls next --depth=0 --package-lock-only
@@ -63,6 +69,8 @@ node -p "require('./node_modules/next/package.json').version"
 
 - **部署版本**。在部署平台查看各个接收流量的实例，将制品编号或镜像摘要与本次发布记录逐一比对。
 - **业务路由**。混用两套路由时，打开这次发布的 [`next build` 日志](https://nextjs.org/docs/app/api-reference/cli/next#next-build-options)，在 `Route (app)` 和 `Route (pages)` 下分别找业务路径，再对照部署平台的路由配置确认实际由哪个服务处理。比如首页和结算页分属两个服务，就要分别核对两次部署。
+
+恢复流量前，用测试订单走一次“账单地址与送货地址相同”的结算流程，核对订单里的城市和地址。新实例通过检查后逐步放量，观察结算失败率。回滚也要选已修复的构建。
 
 ## 从一次结算请求看服务端怎样还原参数
 
@@ -145,6 +153,12 @@ if (typeof value === 'object' && hasOwnProperty.call(value, name)) {
 
 [Next.js 官方公告](https://nextjs.org/blog/CVE-2025-66478)建议，即使日志里没发现入侵证据，也要在修复并重新部署受影响的应用后轮换全部密钥。如果应用在美国太平洋时间 2025 年 12 月 4 日 13 时（北京时间 12 月 5 日 5 时）仍在线且未修复，应优先轮换最关键的密钥。
 
-先核实生产副本、预览环境和旧部署地址，确保仍接收请求的实例都已更新或下线。否则，旧实例若也能取得新密钥，轮换后仍有泄露风险。以数据库密码为例，轮换后要确认新密码可用、旧密码失效，再检查此前建立的连接是否仍有访问权。
+等旧实例下线后再把新密钥交给新实例。以数据库为例，确认应用能用新凭据建立连接，撤销旧凭据，再从数据库会话记录核对旧连接是否仍然有效。
 
-[CISA 于 2025 年 12 月 5 日将该漏洞列入已知遭利用目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-55182)。回查暴露期间的请求日志时，重点关联应用进程启动的异常程序、陌生外联和云身份使用记录。业务函数没有留下调用日志，仍可能是解码阶段已经出错或发生执行。若发现失陷证据，应从可信产物重建实例，排查并撤销可疑会话和新增授权。
+## 业务日志里没有订单，怎么回查入侵
+
+[CISA 于 2025 年 12 月 5 日将该漏洞列入已知遭利用目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-55182)。解码发生在业务函数之前，日志里可能根本没有订单号。
+
+从首个受影响版本上线到最后一个旧实例下线，按请求时间、请求编号和后端实例关联入口日志与应用日志。再按实例和时间核对进程审计里的父进程、异常子进程和外联记录，查云审计中该服务身份新增的授权和数据访问。单次解码报错也可能来自损坏的请求。
+
+若确认出现未经授权的执行，隔离实例，保存日志和部署记录，从可信构建重新部署。撤销可疑会话和新增授权，复核同一服务身份在其他资源上的活动，确认旧授权已失效。
