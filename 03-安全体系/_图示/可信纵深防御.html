@@ -1,0 +1,102 @@
+<figure class="security-figure" aria-label="可信纵深防御">
+  <div class="slide-tools">
+    <label><input type="checkbox" aria-label="放大可信纵深防御"> 放大查看</label>
+    <a href="https://feei.cn/media/03-安全体系/assets/可信纵深防御.webp" target="_blank" rel="noopener">查看原图</a>
+  </div>
+  <div class="slide-scroll" tabindex="0" role="region" aria-label="可信纵深防御，放大后可滚动查看">
+    <div class="slide-frame">
+      <div class="security-slide slide-5">
+        <div class="part cut brand" style="--x:40;--y:32;--w:283;--h:52" role="img" aria-label="蚂蚁集团、支付宝"></div>
+        <div class="part headline" style="--x:0;--y:116;--w:1440;--h:56;--fs:45"><span>基于安全平行切面的<b>可信纵深防御</b></span></div>
+        <div class="part subtitle" style="--x:0;--y:177;--w:1440;--h:36;--fs:30">只允许符合预期的行为运行，摆脱攻防不对等，应对高级和未知威胁</div>
+        <div class="part outline" style="--x:191;--y:250;--w:1128;--h:250" aria-hidden="true"></div>
+        <div class="part outline" style="--x:191;--y:514;--w:1128;--h:205" aria-hidden="true"></div>
+        <div class="part cut" style="--x:207;--y:268;--w:39;--h:44" role="img" aria-label="攻击者"></div>
+        <div class="part wire danger" style="--x:246;--y:289;--w:65;--h:1.3" aria-hidden="true"></div>
+        <div class="part wire danger" style="--x:461;--y:289;--w:135;--h:1.3" aria-hidden="true"></div>
+        <div class="part wire danger" style="--x:746;--y:289;--w:136;--h:1.3" aria-hidden="true"></div>
+        <div class="part wire danger" style="--x:1031;--y:289;--w:134;--h:1.3" aria-hidden="true"></div>
+        <div class="part runtime white" style="--x:311;--y:272;--w:150;--h:35;--fs:10.6">Java应用</div>
+        <div class="part small-arrow" style="--x:361;--y:309;--w:50;--h:15" aria-hidden="true"></div>
+        <div class="part boundary" style="--x:290;--y:325;--w:192;--h:168" aria-hidden="true"></div>
+        <div class="part trust white" style="--x:290;--y:325;--w:192;--h:35;--fs:10.5">应用运行时可信</div>
+        <div class="part allow heavy" style="--x:315;--y:367;--w:140;--h:35;--fs:9">命令执行可信</div>
+        <div class="part allow heavy" style="--x:315;--y:410;--w:140;--h:35;--fs:9">反序列化可信</div>
+        <div class="part allow heavy" style="--x:315;--y:453;--w:140;--h:35;--fs:9">...</div>
+        <div class="part rise" style="--x:360;--y:502;--w:52;--h:12" aria-hidden="true"></div>
+        <div class="part runtime white" style="--x:596;--y:272;--w:150;--h:35;--fs:10.6">应用容器</div>
+        <div class="part small-arrow" style="--x:646;--y:309;--w:50;--h:15" aria-hidden="true"></div>
+        <div class="part boundary" style="--x:575;--y:325;--w:192;--h:168" aria-hidden="true"></div>
+        <div class="part trust white" style="--x:575;--y:325;--w:192;--h:35;--fs:10.5">容器可信</div>
+        <div class="part allow heavy" style="--x:600;--y:378;--w:140;--h:35;--fs:9">容器进程可信</div>
+        <div class="part allow heavy" style="--x:600;--y:432;--w:140;--h:35;--fs:9">安全容器</div>
+        <div class="part rise" style="--x:645;--y:502;--w:52;--h:12" aria-hidden="true"></div>
+        <div class="part runtime white" style="--x:881;--y:272;--w:150;--h:35;--fs:10.6">容器网络</div>
+        <div class="part small-arrow" style="--x:931;--y:309;--w:50;--h:15" aria-hidden="true"></div>
+        <div class="part boundary" style="--x:860;--y:325;--w:192;--h:168" aria-hidden="true"></div>
+        <div class="part trust white" style="--x:860;--y:325;--w:192;--h:35;--fs:10.5">网络行为可信</div>
+        <div class="part allow heavy" style="--x:885;--y:367;--w:140;--h:35;--fs:9">域名解析可信</div>
+        <div class="part allow heavy" style="--x:885;--y:410;--w:140;--h:35;--fs:9">网络外联禁用</div>
+        <div class="part allow heavy" style="--x:885;--y:453;--w:140;--h:35;--fs:9">横向服务调用</div>
+        <div class="part rise" style="--x:930;--y:502;--w:52;--h:12" aria-hidden="true"></div>
+        <div class="part endpoint" style="--x:1165;--y:280;--w:71;--h:22;--fs:10">C2/dnslog</div>
+        <div class="part blocker white" style="--x:500;--y:297;--w:69;--h:40;--fs:10.5">非可信<br>行为阻断</div>
+        <div class="part vertical ink heavy" style="--x:513;--y:361;--w:14;--h:53;--fs:9">非可信告警</div>
+        <div class="part dotted down" style="--x:534;--y:337;--w:1;--h:101" aria-hidden="true"></div>
+        <div class="part blocker white" style="--x:793;--y:296;--w:69;--h:40;--fs:10.5">非可信<br>进程阻断</div>
+        <div class="part vertical ink heavy" style="--x:806;--y:361;--w:14;--h:53;--fs:9">非可信告警</div>
+        <div class="part dotted down" style="--x:827;--y:336;--w:1;--h:102" aria-hidden="true"></div>
+        <div class="part blocker white" style="--x:1081;--y:294;--w:69;--h:40;--fs:10.5">非可信<br>行为阻断</div>
+        <div class="part vertical ink heavy" style="--x:1094;--y:361;--w:14;--h:53;--fs:9">非可信告警</div>
+        <div class="part dotted down" style="--x:1115;--y:334;--w:1;--h:104" aria-hidden="true"></div>
+        <div class="part dotted" style="--x:534;--y:437;--w:326;--h:1" aria-hidden="true"></div>
+        <div class="part dotted" style="--x:1052;--y:437;--w:149;--h:1" aria-hidden="true"></div>
+        <div class="part danger" style="--x:1115;--y:334;--w:1;--h:37" aria-hidden="true"></div>
+        <div class="part wire danger" style="--x:1115;--y:370;--w:35;--h:1" aria-hidden="true"></div>
+        <div class="part ink" style="--x:1117;--y:333;--w:25;--h:20;--fs:9">引流</div>
+        <div class="part station white heavy" style="--x:1150;--y:357;--w:101;--h:27;--fs:10.5">蜜罐</div>
+        <div class="part dotted down wire" style="--x:1200;--y:384;--w:1;--h:155" aria-hidden="true"></div>
+        <div class="part station white heavy" style="--x:1123;--y:539;--w:155;--h:28;--fs:10.5">告警平台</div>
+        <div class="part wire feedback" style="--x:1011;--y:553;--w:112;--h:1" aria-hidden="true"></div>
+        <div class="part wire report down incoming" style="--x:1200;--y:567;--w:1;--h:13" aria-hidden="true"></div>
+        <div class="part report" style="--x:1162;--y:580;--w:77;--h:1" aria-hidden="true"></div>
+        <div class="part wire report down" style="--x:1162;--y:580;--w:1;--h:13" aria-hidden="true"></div>
+        <div class="part outline" style="--x:1131;--y:593;--w:62;--h:120" aria-hidden="true"></div>
+        <div class="part cut" style="--x:1142;--y:598;--w:40;--h:41" aria-hidden="true"></div>
+        <div class="part heavy" style="--x:1131;--y:659;--w:62;--h:29;--fs:10.5">智能研判</div>
+        <div class="part wire report down" style="--x:1238;--y:580;--w:1;--h:13" aria-hidden="true"></div>
+        <div class="part outline" style="--x:1207;--y:593;--w:62;--h:120" aria-hidden="true"></div>
+        <div class="part cut" style="--x:1218;--y:598;--w:40;--h:41" aria-hidden="true"></div>
+        <div class="part heavy" style="--x:1207;--y:659;--w:62;--h:29;--fs:10.5">业务感知</div>
+        <div class="part heavy ink" style="--x:196;--y:589;--w:63;--h:52;--fs:10.5">可信<br>策略运营</div>
+        <div class="part operations" style="--x:258;--y:530;--w:792;--h:47" aria-hidden="true"></div>
+        <div class="part heavy" style="--x:258;--y:530;--w:104;--h:47;--fs:10.5">策略上线</div>
+        <div class="part heavy publish" style="--x:361;--y:536;--w:133;--h:35;--fs:10.5">策略百分比灰度</div>
+        <div class="part heavy publish" style="--x:534;--y:536;--w:133;--h:35;--fs:10.5">全量策略下发</div>
+        <div class="part heavy publish" style="--x:705;--y:536;--w:133;--h:35;--fs:10.5">秒级回滚机制</div>
+        <div class="part heavy publish" style="--x:878;--y:536;--w:133;--h:35;--fs:10.5">无人值守模式</div>
+        <div class="part step-arrow" style="--x:498;--y:539;--w:31;--h:29" aria-hidden="true"></div>
+        <div class="part step-arrow" style="--x:672;--y:539;--w:31;--h:29" aria-hidden="true"></div>
+        <div class="part step-arrow" style="--x:846;--y:539;--w:31;--h:29" aria-hidden="true"></div>
+        <div class="part operations" style="--x:258;--y:598;--w:792;--h:47" aria-hidden="true"></div>
+        <div class="part heavy" style="--x:258;--y:598;--w:116;--h:47;--fs:10.5">可信策略生成</div>
+        <div class="part heavy policy" style="--x:417;--y:604;--w:145;--h:35;--fs:10.5">业务需求调研</div>
+        <div class="part heavy policy" style="--x:630;--y:604;--w:145;--h:35;--fs:10.5">可信策略智能推荐</div>
+        <div class="part heavy policy" style="--x:843;--y:604;--w:145;--h:35;--fs:10.5">异常数据分析排查</div>
+        <div class="part rise" style="--x:435;--y:581;--w:52;--h:12" aria-hidden="true"></div>
+        <div class="part rise" style="--x:893;--y:581;--w:52;--h:12" aria-hidden="true"></div>
+        <div class="part operations" style="--x:258;--y:666;--w:792;--h:47" aria-hidden="true"></div>
+        <div class="part heavy" style="--x:258;--y:666;--w:104;--h:47;--fs:10.5">数据采集</div>
+        <div class="part heavy collect" style="--x:360;--y:672;--w:173;--h:35;--fs:10.5">切面：堆栈、命令...</div>
+        <div class="part heavy collect" style="--x:611;--y:672;--w:173;--h:35;--fs:10.5">进程：命令、用户...</div>
+        <div class="part heavy collect" style="--x:861;--y:672;--w:173;--h:35;--fs:10.5">网络：域名、网络...</div>
+        <div class="part rise" style="--x:435;--y:649;--w:52;--h:12" aria-hidden="true"></div>
+        <div class="part rise" style="--x:893;--y:649;--w:52;--h:12" aria-hidden="true"></div>
+        <div class="part caption-box ink point-right" style="--x:9;--y:397;--w:268;--h:60;--fs:13.9">不存在绝对安全的单点防线，历史上被寄<br>予厚望的安全单点防线都被突破过</div>
+        <div class="part caption-box ink point-left" style="--x:1070;--y:449;--w:284;--h:60;--fs:14.3">单点增强、多层防御、交叉补位，为下一层<br>的检测赢得时间</div>
+        <div class="part caption-box ink point-up" style="--x:332;--y:727;--w:426;--h:60;--fs:14.3">充分利用甲方内部数据优势，从基于攻击特征的拦截升级为基于<br>预期行为的可信防御</div>
+        <div class="part start ink" style="--x:36;--y:761;--w:430;--h:24;--fs:11.4">* 仅限内部交流使用，如果需要公开，请联系文档作者</div>
+      </div>
+    </div>
+  </div>
+</figure>
