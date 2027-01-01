@@ -39,6 +39,22 @@ Apache 可以把错误响应交给站内的 PHP 页面生成。浏览器只发�
 
 旧处理器允许重定向启动第二轮请求。错误页运行结束时，PHP 释放了请求堆并清空服务器上下文。控制权回到外层，解析器仍持有指向旧内存的引用。直接后果可能是进程崩溃。公告还确认在特定内存复用条件下可以执行命令，演示依赖地址布局等条件，不能从一次 400 响应推断利用成功。
 
+### `php_handler` 什么时候推迟第二个请求
+
+[PHP 8.5.14 的 Apache 处理器](https://github.com/php/php-src/blob/php-8.5.14/sapi/apache2handler/sapi_apache2.c#L681-L715)先检查当前工作进程是否已有活动请求。进入处理嵌套调用的分支后，下面几种情况只要满足一种，处理器就推迟新请求。以下为等价逻辑摘写。
+
+```text
+需要推迟 = 请求已被打断 或 ctx->bailout 已置位
+        或 ctx->state 为 PHP_APACHE_STARTING
+        或 EG(active) 为假
+        或 php_apache_is_include(r, ctx) 为假
+若需要推迟，返回 php_apache_defer_request(r, ctx) 的结果
+```
+
+在前面的错误页案例中，原请求还处于 `PHP_APACHE_STARTING`，单这一项就足以进入延迟分支。即使原请求已经完成启动，处理器还要判断这是不是允许共享执行状态的包含调用。这里的 `return` 把控制权交还给外层，新的 PHP 请求没有在这个栈帧里启动。
+
+再看[外层收尾代码](https://github.com/php/php-src/blob/php-8.5.14/sapi/apache2handler/sapi_apache2.c#L839-L865)。它先调用 `php_apache_request_dtor(r)`，清除活动请求指针，再检查 `ctx->deferred_request`，有待处理请求才调用 `ap_run_handler(deferred)`。只看前面的条件，容易把延迟误解成丢弃请求。真正保护内存的是这两个调用的先后顺序。
+
 ### 同一个错误页，早运行一步有什么不同
 
 ```mermaid
@@ -69,7 +85,20 @@ sequenceDiagram
 
 [第二份公告](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r)指出，部分致命错误或输出期间的连接中断会使子脚本提前终止。处理器捕获中止后返回父脚本，共享变量和虚拟机栈却没有恢复到可继续使用的状态。父脚本后续访问什么变量、是否继续输出，决定了损害能走多远。若触发条件是客户端断开连接，攻击者无法从同一连接收取余下的响应。
 
-怎么判断父脚本还能不能继续？关键在于子脚本退出前有没有完成必要的清理。
+### `zend_catch` 为什么要比较两个栈顶
+
+[同一文件的异常处理分支](https://github.com/php/php-src/blob/php-8.5.14/sapi/apache2handler/sapi_apache2.c#L816-L838)保留了进入子脚本前的栈顶 `vm_stack_top`。发生异常跳转时，`EG(vm_stack_top)` 是引擎此刻的栈顶。下面只摘出决定父脚本能否继续的两个分支。
+
+```c
+if (parent_req && EG(vm_stack_top) != vm_stack_top) {
+    ctx->bailout = true;
+} else if (parent_req) {
+    EG(current_execute_data) = current_execute_data;
+    /* 其余恢复逻辑略 */
+}
+```
+
+旧处理器捕获中止后可能直接回到父脚本。修复版先看栈顶是否回到了进入子脚本前的位置。若没有回来，直接恢复父脚本的执行指针会让它面对一份尚未清理完的栈。处理器因此记下 `bailout`，待 Apache 完成子请求收尾后再终止外层执行。若栈已恢复，才进入恢复执行上下文的分支。这个判断只针对这里的异常返回路径。
 
 | 子页面如何结束 | 父脚本能否继续 | 原因 |
 |---|---|---|

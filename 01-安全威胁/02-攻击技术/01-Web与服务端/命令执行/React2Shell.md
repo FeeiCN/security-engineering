@@ -49,12 +49,29 @@ flowchart TD
   D -.->|旧版可能误作内部任务的方法| G
   G -->|正常取得运费| E
   G -.->|调用目标和状态受控时| H[可能以服务账号执行代码]
-  I[修复后的字段检查] -.->|在对象自身找不到就停止| B
+  I[修复后的字段检查] -.->|只读取对象自身字段| B
 ```
 
 图中实线表示正常数据关系，虚线标出越界引用及修复位置。这里用结算数据示意引用与异步处理的区别，依据 [React 对 FlightReplyServer 的修订](https://github.com/facebook/react/pull/35277)和 [React 安全公告](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。图中的运费计算只用来解释异步语义，漏洞并不要求网站具备结算功能。
 
-修复把引用查找限制在允许访问的自身字段内，并调整了解码器恢复引用和处理未完成任务的方式。对照同一份地址数据，合法的城市字段仍能读到，来自原型的方法不再能沿这条路径被当作模型字段取出。等业务函数收到地址再检查城市名，即使检查十分严格，也保护不了此前的解码过程。
+### `getOutlinedModel` 读到的究竟是谁的属性
+
+对照 [React 19.2.0 的引用解析循环](https://github.com/facebook/react/blob/v19.2.0/packages/react-server/src/ReactFlightReplyServer.js#L575-L592)和 [19.2.1 的同一分支](https://github.com/facebook/react/blob/v19.2.1/packages/react-server/src/ReactFlightReplyServer.js#L879-L891)。`value` 保存当前解析到的对象，`path[i]` 是这一步要查的字段名。下面只保留更新 `value` 的语句，省略异步等待和错误处理。
+
+```js
+// 19.2.0
+value = value[path[i]];
+
+// 19.2.1
+const name = path[i];
+if (typeof value === 'object' && hasOwnProperty.call(value, name)) {
+  value = value[name];
+}
+```
+
+假设地址对象自身有 `city` 字段，所属地区的默认显示名 `regionLabel` 则由原型提供。读 `city` 时，两版都会把 `value` 更新为城市名。读 `regionLabel` 时，旧版会取到继承值，修复版的 `hasOwnProperty` 返回假，这一轮不执行赋值。**代码没有在这里抛错，也没有退出整个循环。** 它阻止的是把继承值当作下一步解析的对象。
+
+这段差异直接证明了属性查找范围的变化。一次读取继承字段并不会自动执行代码。危险在于取回的值还会被后续逻辑使用，包括前面提到的异步对象处理。业务函数收到地址后再校验城市名，已经晚于这段解析。
 
 ## 修复要覆盖仍在接收请求的实例
 
