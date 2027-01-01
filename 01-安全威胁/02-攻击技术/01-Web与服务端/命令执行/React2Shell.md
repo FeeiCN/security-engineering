@@ -23,7 +23,7 @@ published_at: '2027-01-01'
 | 19.1 | 19.1.0、19.1.1 | 19.1.2 |
 | 19.2 | 19.2.0 | 19.2.1 |
 
-排查时看线上运行的框架版本、构建产物和路由。只查顶层的 `react`，可能漏掉框架内置的包，也可能把仅用于构建的依赖算进线上环境。
+框架可能自带 RSC 实现。只看顶层的 `react` 版本，可能漏掉内置副本，也分不清哪些依赖只在构建时用到。
 
 ### 同样运行 Next.js 15，为什么结论会不同
 
@@ -37,6 +37,34 @@ published_at: '2027-01-01'
 | 使用 App Router 的 16.0 稳定分支 | 首次修复版为 16.0.7 |
 
 表中列的是首次修复版本。现在升级还要覆盖[后续披露的其他 RSC 漏洞](https://nextjs.org/blog/security-update-2025-12-11)。
+
+### 升级后，怎么确认交付的是新版本
+
+以 npm 管理的单个 Next.js 应用为例。先查发布记录里的目标版本，再到 CI 安装依赖的应用根目录运行：
+
+```bash
+npm ls next --depth=0 --package-lock-only
+npm ls next --depth=0
+```
+
+看两次输出中的 `next@版本号`。[第一条读锁文件，第二条读实际安装的依赖](https://docs.npmjs.com/cli/v11/commands/npm-ls/#package-lock-only)。如果锁文件是新版，第二条还是旧版，先核对 CI 的安装目录和依赖缓存。若输出为空或报错，回到实际安装 Next.js 的应用目录检查。
+
+使用 [`output: 'standalone'`](https://nextjs.org/docs/app/api-reference/config/next-config-js/output) 且保留默认目录时，构建完成后再看交付包。仍在应用根目录运行：
+
+```bash
+node -p "require('./.next/standalone/node_modules/next/package.json').version"
+```
+
+如果安装的是新版，交付包却是旧版，检查打包步骤是否复用了上一次的 `.next` 目录。若发布系统只保存了压缩包，解压后从 `server.js` 所在目录运行下面这条命令：
+
+```bash
+node -p "require('./node_modules/next/package.json').version"
+```
+
+线上还有两处要核对。
+
+- **部署版本**。在部署平台查看各个接收流量的实例，将制品编号或镜像摘要与本次发布记录逐一比对。
+- **业务路由**。混用两套路由时，打开这次发布的 [`next build` 日志](https://nextjs.org/docs/app/api-reference/cli/next#next-build-options)，在 `Route (app)` 和 `Route (pages)` 下分别找业务路径，再对照部署平台的路由配置确认实际由哪个服务处理。比如首页和结算页分属两个服务，就要分别核对两次部署。
 
 ## 从一次结算请求看服务端怎样还原参数
 
