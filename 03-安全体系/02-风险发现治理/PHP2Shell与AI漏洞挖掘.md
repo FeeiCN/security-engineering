@@ -15,6 +15,8 @@ published_at: '2026-10-25'
 
 这起事件最值得研究的地方是：**漏洞成因早已存在，长期缺少的却是可证明影响的利用链。AI 辅助研究改变了这一环节的成本。** PHP Foundation 说明，开发者在 2024 年处理 Quarkslab 审计问题时已经察觉 OOM 异常处理的风险，但未找到具体攻击路径，复杂修复也被兼容性、性能和生态系统的权衡拖延。到 2026 年 8 月，Calif、OpenAI 和 Wiz 先后提交了可验证的高危利用路径，推动其成为最高优先级修复任务。([PHP Foundation](https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/))
 
+线上版本判断、后续在野利用记录与处置步骤见 [PHP2Shell 漏洞分析](/php2shell)。
+
 ## 两种根因，共同指向异常路径的内存状态
 
 | 漏洞 | 根因 | 已确认影响 |
