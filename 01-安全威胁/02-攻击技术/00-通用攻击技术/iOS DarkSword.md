@@ -9,7 +9,7 @@ published_at: '2027-01-01'
 
 # 2026 年 iOS DarkSword：从 CVE-2025-31277 或 CVE-2025-43529 到内核提权
 
-2025 年底，Google 威胁情报团队（GTIG）观察到 iOS 攻击链 DarkSword 并向 Apple 报告。2026 年 3 月 18 日，GTIG 与 [Lookout](https://security.lookout.com/threat-intelligence/article/darksword)、iVerify 协同披露。已分析的样本针对 **iOS 18.4 至 18.7**，用户访问被植入攻击代码的网页就可能遭到攻击。工具共涉及六项漏洞，其中两个网页入口按系统版本择一使用。攻击者可取得内核读写能力，窃取消息和浏览记录。[GTIG 已捕获在野窃密载荷](https://cloud.google.com/blog/topics/threat-intelligence/darksword-ios-exploit-chain)，3 月 23 日又有[利用工具包外泄的报道](https://techcrunch.com/2026/03/23/someone-has-publicly-leaked-an-exploit-kit-that-can-hack-millions-of-iphones/)。**iOS 18.7.2** 修复了两条路径共用的内核漏洞，足以打断文中这条链。到 **iOS 26.3**，GTIG 列出的六项漏洞均已有修复。
+2025 年底，Google 威胁情报团队（GTIG）观察到 iOS 攻击链 DarkSword 并向 Apple 报告。2026 年 3 月 18 日，GTIG 与 [Lookout](https://security.lookout.com/threat-intelligence/article/darksword)、iVerify 协同披露。已分析的样本针对 **iOS 18.4 至 18.7**，用户访问被植入攻击代码的网页就可能遭到攻击。工具共涉及六项漏洞，其中两个网页入口按系统版本择一使用。攻击者可取得内核读写能力，窃取消息和浏览记录。[GTIG 已捕获在野窃密载荷](https://cloud.google.com/blog/topics/threat-intelligence/darksword-ios-exploit-chain)，3 月 23 日又有[利用工具包外泄的报道](https://techcrunch.com/2026/03/23/someone-has-publicly-leaked-an-exploit-kit-that-can-hack-millions-of-iphones/)。按补丁记录推断，**iOS 18.7.2** 修复的两处内核缺陷足以打断已分析的链。GTIG 确认到 **iOS 26.3** 六项均已有修复。设备应安装当前可用的最新安全更新。
 
 ## 六个编号，两个网页入口
 
@@ -24,9 +24,17 @@ published_at: '2027-01-01'
 | CVE-2025-43510 | XNU 写时复制缺陷，影响权限更高的媒体服务 | 18.7.2、26.1 |
 | CVE-2025-43520 | XNU 虚拟文件系统竞争条件，取得内核内存读写能力 | 18.7.2、26.1 |
 
-表里有两条时间线。第一条记录调查人员在哪些系统上观察到了这套工具，第二条记录 Apple 在各维护分支何时修复每个组件。GTIG 列出 26.3，是在说明补丁覆盖情况，不能据此反推这套样本能攻陷 26.2。
+### 既然 iOS 18.7.2 能打断攻击，为什么 Apple 还要推送 18.7.7？
 
-拿 iOS 18.7.2 作一次对照。[Apple 的安全更新记录](https://support.apple.com/en-kz/125633)列出了两个内核漏洞 CVE-2025-43510 和 CVE-2025-43520。即使只看网页入口，发现另一项 WebKit 修复要到 18.7.3 才出现，也不能据此判定整条链在 18.7.2 仍然可用。反过来，内核两处已修复，也不能替网页进程排除风险。这是按补丁记录所作的判断，未在该版本上复测。
+| iOS 版本 | 这个版本号说明什么 |
+|---|---|
+| 18.4 至 18.7 | [GTIG 分析的样本](https://cloud.google.com/blog/topics/threat-intelligence/darksword-ios-exploit-chain)支持的范围，不能据此认定每台设备都曾遭攻击 |
+| [18.7.2](https://support.apple.com/en-kz/125633) | 修复两处共用的内核缺陷。按样本依赖推断，后续提权会在这里受阻，本文未对设备复测 |
+| 18.7.3 | 补上较新网页入口和 ANGLE 图形处理环节的修复。即使后续提权已受阻，网页与图形进程仍需各自修复 |
+| [18.7.7](https://support.apple.com/en-us/126793) | Apple 在 2026 年 4 月 1 日让更多设备能自动收到这项更新。这个日期说明推送范围扩大，相关补丁早在 2025 年就已开始交付 |
+| 26.3 | GTIG 确认六项修复均已交付的版本。不能由此反推 iOS 18 的攻击样本也能攻陷 26.2 |
+
+调查旧事件时用访问当天的版本判断当时有哪些保护。今天给设备选更新时，按 [Apple 的更新指引](https://support.apple.com/en-us/126776)安装该设备可用的最新版本。把 18.7.2 当作升级目标，就会漏掉后续针对网页入口的修复。
 
 ## 为什么控制网页进程后还要经过 GPU 和媒体服务
 
@@ -100,7 +108,7 @@ flowchart TD
   H -->|后续程序收集并外传| I[受害设备数据]
 ```
 
-图据 [GTIG 的技术附录](https://cloud.google.com/blog/topics/threat-intelligence/darksword-ios-exploit-chain)，编号取自上表末段。修复 31277 只关闭一个入口，修复 14174 则会阻断图中两个入口共用的跨进程路径。
+图据 [GTIG 的技术附录](https://cloud.google.com/blog/topics/threat-intelligence/darksword-ios-exploit-chain)，图中数字为各 CVE 编号的最后一段。修复 31277 只关闭一个入口，修复 14174 则会阻断图中两个入口共用的跨进程路径。
 
 最后一项缺陷发生在内核处理文件系统对象的并发操作时。攻击者利用竞争条件获得物理和虚拟内存读写能力，原先按进程施加的访问限制随之失效。GTIG 识别出 GHOSTBLADE、GHOSTKNIFE 和 GHOSTSABER 三个家族。其中 GHOSTBLADE 会收集消息、浏览记录等数据并外传。不能把三个家族能收集的数据合并成每台设备都已泄露的清单。
 
@@ -108,4 +116,6 @@ flowchart TD
 
 先用访问当天的系统版本和时间线核对网页是否还在投放攻击代码。只保留今天的系统版本，会漏掉升级前的暴露窗口。网站访问记录只能证明接触过入口。若紧接着出现与调查报告相符的异常外联，应保留代理和设备日志，进一步核对是否有数据传出。
 
-[Apple 的网页攻击防护说明](https://support.apple.com/en-us/126776)记录了 2026 年 4 月扩大 iOS 18.7.7 可用范围的安排。设备应安装当前可用的最新安全更新。修复任一必经环节都可能打断这条特定路径，但只修复旧版网页入口仍会留下另一条分支。对已有失陷证据的设备，还应从可信终端撤销可能外泄的会话，按被读取的数据评估后续风险。
+评估多进程隔离时，可以假设网页进程已经失陷，再问图形服务是否独立检查收到的参数。如果它完全依赖网页进程先做检查，网页进程失陷后，这道检查也随之失效。把检查放到接收方，才有机会在上游已失陷时继续保护下游。
+
+对已有失陷证据的设备，还应从可信终端撤销可能外泄的会话，按被读取的数据评估后续风险。
