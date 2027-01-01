@@ -31,16 +31,14 @@ published_at: '2027-01-01'
 
 | 部署情况 | 针对 React2Shell 的判断 |
 |---|---|
-| 仅使用 Pages Router，或该路由只在 Edge Runtime 执行 | 官方列为不受影响。混合部署仍要检查其余路由 |
-| Next.js 13.x、14.x 稳定版 | 官方列为不受影响。14.3.0-canary.77 及之后的 14.x 预览版另查 |
+| 仅使用 Pages Router，或该路由只在 Edge Runtime 执行 | 不受影响 |
+| Next.js 13.x、14.x 稳定版 | 不受影响。14.3.0-canary.77 及之后的 14.x 预览版另查 |
 | 使用 App Router 的 15.0 至 15.5 稳定分支 | 各分支首次修复版依次为 15.0.5、15.1.9、15.2.6、15.3.6、15.4.8、15.5.7 |
 | 使用 App Router 的 16.0 稳定分支 | 首次修复版为 16.0.7 |
 
-表中列的是首次修复版本。现在升级还要覆盖[后续披露的其他 RSC 漏洞](https://nextjs.org/blog/security-update-2025-12-11)。
-
 ### 升级后，怎么确认交付的是新版本
 
-以 npm 管理的单个 Next.js 应用为例。先查发布记录里的目标版本，再到 CI 安装依赖的应用根目录运行：
+以 npm 管理的单个 Next.js 应用为例。先对照 [Next.js 后续安全公告](https://nextjs.org/blog/security-update-2025-12-11)核对升级目标，再到 CI 安装依赖的应用根目录运行：
 
 ```bash
 npm ls next --depth=0 --package-lock-only
