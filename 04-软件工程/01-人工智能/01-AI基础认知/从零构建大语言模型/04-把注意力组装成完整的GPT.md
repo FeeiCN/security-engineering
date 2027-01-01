@@ -10,7 +10,17 @@ description: 把注意力、前馈网络、残差连接和层归一化串成 GPT
 
 注意力已经能混合上下文信息，接下来要把这些表示加工成下一 token 的候选分数。先看完整 GPT 的结构，再逐个拆解前馈网络、残差连接、归一化与输出层。
 
-![完整 GPT 数据流与 Transformer 块中的两条残差支路](./图示/GPT结构.svg "先看整体：向量进入多个 Transformer 块，最后变成词表分数；块内的加号分别接回各段输入。")
+<figure class="diagram-study" aria-label="GPT 结构与两条残差连接">
+  <ol class="diagram-steps">
+    <li><span>token ID → token 向量 + 位置向量</span></li>
+    <li><span><strong>Transformer 块 × 层数</strong>
+      <span class="diagram-residual">输入表示<br>↓<br>LayerNorm → 多头因果注意力<br>↓<br><b>＋ 加回原输入</b></span>
+      <span class="diagram-residual">中间表示<br>↓<br>LayerNorm → 前馈网络<br>↓<br><b>＋ 加回中间表示</b></span>
+    </span></li>
+    <li><span>最终 LayerNorm → 词表分数</span></li>
+    <li><span>生成时取最后位置分数，选择并追加</span></li>
+  </ol>
+</figure>
 
 ## 注意力取回了信息，但还没有给出答案
 

@@ -95,7 +95,16 @@ description: 交叉熵衡量下一 token 预测，梯度和优化器更新参数
 
 训练期间定期观察两边的损失。下图用三组假设数值，画出训练越来越好、验证先改善后变差的情况：
 
-![三阶段训练与验证损失曲线，训练继续下降而验证在后段回升](./图示/过拟合曲线.svg "教学示意：训练损失 5.0→3.0→1.0，验证损失 5.1→3.2→3.8；不是实际实验记录。")
+<figure class="diagram-study" aria-label="训练损失从 5.0 降至 3.0 再到 1.0，验证损失从 5.1 降至 3.2 后回升至 3.8">
+  <strong>验证损失在后段回升</strong>
+  <div class="diagram-loss" aria-hidden="true">
+    <span style="bottom: 20%">1</span><span style="bottom: 50%">3</span><span style="bottom: 80%">5</span>
+    <i style="left: 0; bottom: 50%; height: 30%"></i><i style="left: 50%; bottom: 20%; height: 30%"></i>
+    <i class="validation" style="left: 0; bottom: 53%; height: 28.5%"></i><i class="validation rising" style="left: 50%; bottom: 53%; height: 9%"></i>
+  </div>
+  <div class="diagram-values"><span>开始<br>● 5.0<br>■ 5.1</span><span>训练一段时间<br>● 3.0<br>■ 3.2</span><span>继续训练<br>● 1.0<br>■ 3.8</span></div>
+  <figcaption>● 训练损失　■ 验证损失。数值仅供教学示意。</figcaption>
+</figure>
 
 <strong>过拟合</strong>指模型越来越适应训练材料，却不能同样好地处理新材料。验证损失上升是警示，不是单凭这两个数字就能诊断所有原因。评估时只计算损失，不用验证数据反向传播或更新参数。
 

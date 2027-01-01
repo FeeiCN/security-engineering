@@ -18,7 +18,18 @@ EXIF指可交换图片文件格式（Exchangeable Image file Format），可以�
 
 右侧可以看到Apple iPhone X以及一些时间信息，翻阅[EXIF标准](http://www.cipa.jp/std/documents/e/DC-008-2012_E.pdf)可以看到，`0xFFD8`为图片压缩数据的开始、`0xFFE1`为EXIF属性信息、`0xFFE2`为EXIF扩展信息、`0xFFD9`为压缩数据的结尾。
 
-![EXIF Structure](/media/图片EXIF信息/exif_02-868x1024.webp)
+```mermaid
+flowchart TB
+  accTitle: TIFF 头与 EXIF 目录之间的指针关系
+  accDescr: TIFF 头指向主图目录，主图目录分别指向 Exif、GPS、缩略图目录和主图数据。缩略图目录指向缩略图数据。
+  header["TIFF Header"] --> primary["0th IFD · 主图目录<br/>ImageWidth · StripOffsets"]
+  primary -->|Exif IFD Pointer| exif["Exif IFD · 私有标签<br/>Exif Version · DateTimeDigitized"]
+  primary -->|GPS IFD Pointer| gps["GPS IFD · GPS 标签<br/>GPS Version"]
+  primary -->|Next IFD Pointer| first["1st IFD · 缩略图目录<br/>ImageWidth · StripOffsets"]
+  primary -->|StripOffsets| data["主图数据<br/>Strip 1 · Strip 2 · … · Strip L"]
+  first -->|StripOffsets| thumbnail["缩略图数据"]
+  class primary main
+```
 
 根据上面结构图可以看到主要内容分为几块：
 

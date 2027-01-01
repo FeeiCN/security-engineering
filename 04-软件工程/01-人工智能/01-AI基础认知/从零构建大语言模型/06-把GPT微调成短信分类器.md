@@ -10,7 +10,20 @@ description: 用带标签的短信替换 GPT 输出层并微调部分参数，�
 
 第五章介绍了训练和加载预训练权重。现在从预训练 GPT-2 出发，把“继续写短信”的任务改成“为整条短信选一个类别”，看数据、输出层和训练范围需要怎样变化。
 
-![续写 GPT 的词表输出层与短信分类 GPT 的二分类输出层对照](./图示/分类输出层.svg "分类模型替换词表输出层：输出由 token 分数改为类别分数。")
+<figure class="diagram-study" aria-label="续写 GPT 与短信分类 GPT 的输出层对照">
+  <div class="diagram-columns">
+    <ol class="diagram-steps">
+      <li><span><strong>续写 GPT</strong><br>短信 → <span style="white-space: nowrap">GPT 文本表示</span></span></li>
+      <li><span>词表输出层<br>每个位置输出 50257 个 token 分数</span></li>
+      <li><span>选择下一 token<br>接回输入</span></li>
+    </ol>
+    <ol class="diagram-steps">
+      <li><span><strong>短信分类 GPT</strong><br>短信 → <span style="white-space: nowrap">GPT 文本表示</span></span></li>
+      <li><span>新的二分类输出层<br>每个位置输出 2 个类别分数</span></li>
+      <li><span>取最后位置<br>正常 / 垃圾</span></li>
+    </ol>
+  </div>
+</figure>
 
 ## 先弄清任务：续写与分类要的答案不同
 

@@ -120,7 +120,17 @@ description: 用指令与参考回答继续训练 GPT，理解提示格式、填
 再补：填充 → 填充
 ```
 
-![指令、材料、回答和第一个结束标记计入损失，后续额外填充被忽略](./图示/指令损失.svg "每格代表一段 token；主线代码只排除多余填充，并未排除指令部分。")
+<figure class="diagram-study" aria-label="指令微调的损失参与范围">
+  <strong>一条样本中的目标 token</strong>
+  <div class="diagram-tokens">
+    <span>指令<b>● 计入</b></span>
+    <span>可选材料<b>● 计入</b></span>
+    <span>回答标记与回答<b>● 计入</b></span>
+    <span>第一个结束标记<b>● 计入</b></span>
+    <span>额外填充<b>× 忽略（−100）</b></span>
+  </div>
+  <figcaption>每格是一段 token。结束与填充均用 50256，按位置区分。</figcaption>
+</figure>
 
 训练目标仍是错开一位的“下一个 token”。本章会保留回答后<strong>第一个</strong>结束标记作为训练目标，让模型有机会学到回答何时结束；后面仅为补长度而加入的同类标记，则从损失计算中排除。否则模型会花力气学习反复预测没有实际内容的填充。
 
