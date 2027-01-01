@@ -11,9 +11,11 @@ published_at: '2027-01-01'
 
 ## 漏洞概述
 
-2025 年 11 月 29 日，Lachlan Davidson 向 Meta 报告了 React Server Components（RSC）的远程代码执行漏洞 React2Shell（CVE-2025-55182）。[React 团队于 12 月 3 日披露并修复](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。如果服务端用受影响的 `react-server-dom-*` 包解码外部请求，未登录用户就可能以服务账号执行任意代码。即使业务没有编写服务端函数，框架也可能启用这条路径。**利用代码已公开**，[AWS](https://aws.amazon.com/blogs/security/china-nexus-cyber-threat-groups-rapidly-exploit-react2shell-vulnerability-cve-2025-55182/) 和 [Google](https://cloud.google.com/blog/topics/threat-intelligence/threat-actors-exploit-react2shell-cve-2025-55182) 均观察到在野攻击。三个 React 分支的首次修复版为 **19.0.1、19.1.2、19.2.1**，内置这些包的框架另有修复版本。
+2025 年 11 月 29 日，Lachlan Davidson 向 Meta 报告了 React Server Components（RSC）的远程代码执行漏洞 React2Shell（CVE-2025-55182）。[React 团队于 12 月 3 日披露并修复](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。如果服务端用受影响的 `react-server-dom-*` 包解码外部请求，未登录用户就可能以服务账号执行任意代码。即使业务没有编写服务端函数，框架也可能启用这条路径。**远程代码执行 PoC 已公开**，[AWS](https://aws.amazon.com/blogs/security/china-nexus-cyber-threat-groups-rapidly-exploit-react2shell-vulnerability-cve-2025-55182/) 和 [Google](https://cloud.google.com/blog/topics/threat-intelligence/threat-actors-exploit-react2shell-cve-2025-55182) 均观察到在野攻击。三个 React 分支的首次修复版为 **19.0.1、19.1.2、19.2.1**，内置这些包的框架另有修复版本。
 
 ## 影响范围与处置优先级
+
+2025 年 12 月 3 日披露后数小时内，AWS 已观察到攻击者使用公开 PoC 尝试利用。到 12 月 12 日，Google 威胁情报团队已确认多组攻击者借此侵入受害网络。回查时应覆盖披露当天的部署，尤其是后来已销毁的预览实例。
 
 ### 没写过 Server Function 的项目也要查什么
 

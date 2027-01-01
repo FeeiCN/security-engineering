@@ -11,11 +11,13 @@ published_at: '2027-01-01'
 
 ## 漏洞概述
 
-2026 年 8 月 11 日，Calif 的 Ryan A 向 PHP 报告了内存耗尽时的远程代码执行风险。OpenAI、Wiz 等团队也参与了报告和验证。10 月 21 日，PHP 修复了合称 PHP2Shell 的 CVE-2026-109618 和 CVE-2026-109619。受影响的 PHP 在异常退出或复用请求状态时可能破坏内存，部分部署无需登录便可远程执行代码，权限取决于工作进程。已有公开验证样例和真实利用记录。各分支首次修复版本为 8.2.35、8.3.36、8.4.27 和 8.5.12。
+2026 年 8 月 11 日，Calif 的 Ryan A 向 PHP 报告了内存耗尽时的远程代码执行风险。OpenAI、Wiz 等团队也参与了报告和验证。10 月 21 日，PHP 修复了合称 PHP2Shell 的 CVE-2026-109618 和 CVE-2026-109619。受影响的 PHP 在异常退出或复用请求状态时可能破坏内存，部分部署无需登录便可远程执行代码，权限取决于工作进程。已出现公开 PoC，两项漏洞均有在野利用记录。各分支首次修复版本为 8.2.35、8.3.36、8.4.27 和 8.5.12。
 
 ## 影响范围与处置优先级
 
 [PHP Foundation 披露时间线](https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/)记录了 10 月 20 日提前泄露和次日公开样例的传播。10 月 26 日，[CISA 已知被利用漏洞目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) 收录了这两项漏洞。站内的 [AI 研究回顾](/php2shell-ai-vulnerability-research)写于收录前一天。
+
+最早流传的视频展示了研究者在实验环境中的结果。PHP Foundation 记录了随后出现的多份公开 PoC。[Wiz 的研究](https://www.wiz.io/blog/php2shell-php-rce)还验证了特定部署上的远程代码执行。公开样例可能组合多个缺陷，不能据此断定每个 CVE 都有能在各类 PHP 运行方式下独立执行命令的通用载荷。
 
 | 运行环境 | 处置顺序 |
 | --- | --- |

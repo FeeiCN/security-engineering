@@ -11,13 +11,15 @@ published_at: '2027-01-01'
 
 ## 漏洞概述
 
-2014 年 4 月 7 日，OpenSSL 公布了 Google 安全团队 Neel Mehta 报告的 Heartbleed（心脏滴血，CVE-2014-0160），[Codenomicon 团队](https://www.heartbleed.com/)也独立发现了该问题。对端只要能与易受影响的 TLS 或 DTLS 实现交互，且心跳功能可用，就可能在无需业务登录的情况下读到每次最多约 64 KiB 的进程内存，涉及会话、口令甚至私钥。验证报文早已公开，已有真实泄露事件。OpenSSL 1.0.1g 和 1.0.2-beta2 修复了该缺陷。
+2014 年 4 月 7 日，OpenSSL 公布了 Google 安全团队 Neel Mehta 报告的 Heartbleed（心脏滴血，CVE-2014-0160），[Codenomicon 团队](https://www.heartbleed.com/)也独立发现了该问题。对端只要能与易受影响的 TLS 或 DTLS 实现交互，且心跳功能可用，就可能在无需业务登录的情况下读到每次最多约 64 KiB 的进程内存，涉及会话、口令甚至私钥。[CERT/CC 已确认利用代码公开](https://kb.cert.org/vuls/id/720951)，加拿大税务局也确认发生了信息泄露。OpenSSL 1.0.1g 和 1.0.2-beta2 修复了该缺陷。
 
 ## 影响范围与处置优先级
 
 [OpenSSL 2014 年 4 月 7 日公告](https://www.openssl.org/news/secadv/20140407.txt)列出的范围为 1.0.1 至 1.0.1f 和 1.0.2-beta1。编译时关闭心跳扩展或已回移补丁的发行版需要单独核对。旧版客户端连接不可信服务时也可能泄露自身内存。
 
 先处置仍在接收外部连接、同时持有私钥或用户凭据的网关、VPN 和邮件服务。发现未修复节点时，立即将连接切换到安全副本。使用独立硬件保存不可导出的私钥可以降低私钥直接泄露的风险，进程里的会话数据依旧需要评估。
+
+2014 年 4 月 11 日，[Cloudflare 公布挑战结果](https://blog.cloudflare.com/the-results-of-the-cloudflare-challenge/)，两名参与者分别从专设的测试服务器取到了私钥。这个结果证实了私钥泄露的可能性。实际事故中，哪些数据被读走还要看当时的进程内存和调查证据。
 
 2014 年 4 月 14 日，[加拿大隐私专员办公室](https://www.canada.ca/en/news/archive/2014/04/statement-from-interim-privacy-commissioner-canada-regarding-heartbleed.html)确认加拿大税务局发生个人信息泄露。[CISA 已知被利用漏洞目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) 于 2022 年 5 月 4 日收录该漏洞。目录收录时间远晚于实际事件。
 

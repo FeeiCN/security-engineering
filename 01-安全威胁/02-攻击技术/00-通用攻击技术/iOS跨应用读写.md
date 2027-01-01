@@ -11,11 +11,13 @@ published_at: '2027-01-01'
 
 ## 漏洞概述
 
-2026 年 11 月 8 日，forcequit 与 0xjohnny 公开了影响 iOS 26、27 部分版本的沙盒逃逸漏洞 [worse_query](https://thehackernews.com/2026/11/binance-warns-of-ios-sandbox-escape.html)。12 月，Simon Münch（lostfnm）公开了他于 7 月 24 日向 Apple 报告的 [Hotd0g](https://github.com/lostfnm/hotd0g)，作者标注的范围为 iOS 15.0 至 27.3 RC。两者都要求设备上运行恶意 App，worse_query 还要求该 App 能使用应用组。**两份公开 PoC 都能读写其他 App 的部分本地文件**。截至 2027 年 1 月 1 日，两项漏洞的在野利用和正式修复版本均未核实。
+2026 年 11 月 8 日，forcequit 与 0xjohnny 公开了影响 iOS 26、27 部分版本的沙盒逃逸漏洞 [worse_query](https://thehackernews.com/2026/11/binance-warns-of-ios-sandbox-escape.html)。12 月，Simon Münch（lostfnm）公开了他于 7 月 24 日向 Apple 报告的 [Hotd0g](https://github.com/lostfnm/hotd0g)，作者标注的范围为 iOS 15.0 至 27.3 RC。两者都要求设备上运行恶意 App，worse_query 还要求该 App 能使用应用组。**两项均有公开 PoC，展示了跨应用读写部分本地文件的能力**。截至 2027 年 1 月 1 日，两项漏洞的在野利用和正式修复版本均未核实。
 
 ## 影响范围与处置优先级
 
 **优先处理运行过可疑 App、随后又出现文件差异或陌生账号活动的设备。** 若异常数据仍在同步，立即暂停联网并保留副本。
+
+[Ostorlab 11 月 10 日的核查](https://blog.ostorlab.co/worse-query-ios-sandbox-escape.html)确认了 worse_query 的公开样例和衍生工具。[AppleInsider 12 月 14 日的报道](https://appleinsider.com/articles/26/12/14/hotd0g-lets-malicious-iphone-apps-break-out-of-apples-sandbox)记录了 Christoph Kolbicz 对 Hotd0g 的独立演示。两项演示都要在设备上运行 App，未证明远程发送一条消息就能改写对方的数据。
 
 ### 这两个漏洞究竟能修改什么
 

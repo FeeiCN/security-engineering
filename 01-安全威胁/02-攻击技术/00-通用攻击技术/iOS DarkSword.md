@@ -11,13 +11,15 @@ published_at: '2027-01-01'
 
 ## 漏洞概述
 
-2025 年底，Google 威胁情报团队（GTIG）观察到 iOS 攻击链 DarkSword 并向 Apple 报告。2026 年 3 月 18 日，GTIG 与 [Lookout](https://security.lookout.com/threat-intelligence/article/darksword)、iVerify 协同披露。调查人员已捕获在野窃密载荷，3 月 23 日又有[利用工具包外泄的报道](https://techcrunch.com/2026/03/23/someone-has-publicly-leaked-an-exploit-kit-that-can-hack-millions-of-iphones/)。已分析的样本针对 iOS 18.4 至 18.7，按系统版本选择两个网页入口之一，再经过共用的图形处理和内核环节。用户访问被植入攻击代码的网站，就可能遭遇内核提权和消息、浏览记录外泄。按补丁记录推断，18.7.2 修复的两处内核漏洞可打断已分析的链。GTIG 确认，到 iOS 26.3 时六项漏洞均已修复。
+2025 年底，Google 威胁情报团队（GTIG）观察到 iOS 攻击链 DarkSword 并向 Apple 报告。2026 年 3 月 18 日，GTIG 与 [Lookout](https://security.lookout.com/threat-intelligence/article/darksword)、iVerify 协同披露。调查人员已捕获在野窃密载荷，3 月 23 日又有[新版利用工具包公开外泄的报道](https://techcrunch.com/2026/03/23/someone-has-publicly-leaked-an-exploit-kit-that-can-hack-millions-of-iphones/)。已分析的样本针对 iOS 18.4 至 18.7，按系统版本选择两个网页入口之一，再经过共用的图形处理和内核环节。用户访问被植入攻击代码的网站，就可能遭遇内核提权和消息、浏览记录外泄。按补丁记录推断，18.7.2 修复的两处内核漏洞可打断已分析的链。GTIG 确认，到 iOS 26.3 时六项漏洞均已修复。
 
 ## 影响范围与处置优先级
 
 **优先排查投放期间访问过涉事网站、当时运行 iOS 18.4 至 18.7 的设备。** 如已出现失陷迹象，先断网保留证据，避免重启丢失现场。
 
 [GTIG 的调查](https://cloud.google.com/blog/topics/threat-intelligence/darksword-ios-exploit-chain)发现，曾使用 Coruna 的 UNC6353 又把 DarkSword 用在了水坑攻击中。攻击者把代码放在目标人群常去的网站上，等他们访问。
+
+调查中有两条时间线。GTIG 在真实攻击中观察到 GHOSTBLADE 等窃密程序，证明已有设备受到侵害。TechCrunch 随后报道新版工具包外泄，并记录了第三方在 iPad 上的验证。工具包负责取得执行能力，窃密程序负责收集数据。外泄版本未必包含每次行动使用的全部后续程序，排查窗口也应早于 3 月 23 日。
 
 ### 六个编号，两个网页入口
 

@@ -10,13 +10,15 @@ description: 复盘 CVE-2021-22205 的上传处理链、ExifTool DjVu 代码注�
 
 ## 漏洞概述
 
-2021 年 4 月 7 日，vakzz 向 GitLab 报告了上传文件在 ExifTool 解析过程中触发的远程代码执行漏洞 CVE-2021-22205。受影响的自建 GitLab 只要允许外部文件进入该处理流程，未经认证的请求就可能以服务进程权限执行命令，进而危及代码和部署凭据。原始报告已公开验证样例，[GitLab 于 4 月 14 日发布](https://about.gitlab.com/blog/action-needed-in-response-to-cve2021-22205/) 13.8.8、13.9.6 和 13.10.3 修复。
+2021 年 4 月 7 日，vakzz 向 GitLab 报告了上传文件在 ExifTool 解析过程中触发的远程代码执行漏洞 CVE-2021-22205。受影响的自建 GitLab 只要允许外部文件进入该处理流程，未经认证的请求就可能以服务进程权限执行命令，进而危及代码和部署凭据。已有公开的远程代码执行样例和在野利用报告，[GitLab 于 4 月 14 日发布](https://about.gitlab.com/blog/action-needed-in-response-to-cve2021-22205/) 13.8.8、13.9.6 和 13.10.3 修复。
 
 ## 影响范围与处置优先级
 
 优先处置公网可达、能接触生产部署密钥的自建实例。[CISA 已知被利用漏洞目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)于 2021 年 11 月 3 日收录此漏洞。发现异常管理员或部署任务时，先限制访问并暂停受影响的发布任务。
 
 CVE-2021-22205 是 GitLab 上传处理链中的远程代码执行漏洞。GitLab CNA 记录将其评为 CVSS 3.1 10.0（Critical），向量为 `AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H`。受影响范围为 GitLab `>=11.9, <13.8.8`、`>=13.9, <13.9.6`、`>=13.10, <13.10.3`。
+
+[Rapid7 在 2021 年 11 月 1 日的通报](https://www.rapid7.com/blog/post/2021/11/01/gitlab-unauthenticated-remote-code-execution-cve-2021-22205-exploited-in-the-wild/)中确认，当时已有多份公开利用代码，并引述了最早可追溯至当年六七月的攻击报告。排查历史暴露时应从本单位的实际开放时间查起，不能把 11 月的通报日期当作攻击起点。
 
 ### 原始披露与 CVE 口径
 

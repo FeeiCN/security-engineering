@@ -10,7 +10,7 @@ published_at: '2026-11-19'
 
 ## 漏洞概述
 
-2026 年 11 月 18 日，F5 公开了 Stephen Fewer、Tomer Schwartz、Xint 和 Ikotas Labs 报告的 NGINX HTTP/2 流控漏洞 CVE-2026-123007。只要能与受影响实例建立 HTTP/2 连接，未登录的客户端就可能使工作进程崩溃。研究团队已在特定环境验证以工作进程权限执行代码，本文引用的公告未确认有通用的公开 RCE 载荷。开源稳定版 1.30.7、主线版 1.31.9 首次修复，NGINX Plus 另按 F5 公告核对。
+2026 年 11 月 18 日，F5 公开了 Stephen Fewer、Tomer Schwartz、Xint 和 Ikotas Labs 报告的 NGINX HTTP/2 流控漏洞 CVE-2026-123007。只要能与受影响实例建立 HTTP/2 连接，未登录的客户端就可能使工作进程崩溃。Rapid7 已公开特定环境中的远程代码执行 PoC，可获得工作进程权限。截至 2027 年 1 月 1 日，未核实在野利用。开源稳定版 1.30.7、主线版 1.31.9 首次修复，NGINX Plus 另按 F5 公告核对。
 
 ## 影响范围与处置优先级
 
@@ -18,7 +18,7 @@ published_at: '2026-11-19'
 
 漏洞影响数据面中的 HTTP/2 请求处理，不直接影响 NGINX Plus 控制面。成功利用首先获得的是 worker 进程权限，并不等于主机 root 权限。Xint 展示的容器逃逸和主机提权还使用了另一个 Linux 内核 SCTP 漏洞，不能算作 CVE-2026-123007 本身的能力。
 
-截至 2026 年 11 月 19 日，CISA 的 CVE 补充记录把已知利用状态标为 `none`。这表示当时没有确认的野外利用证据，不影响漏洞已经由多家研究团队在实验环境中实现远程代码执行的事实。
+[Rapid7 的披露](https://www.rapid7.com/blog/post/ve-cve-2026-123007-critical-nginx-http-2-integer-underflow-leads-to-rce-fixed/)给出了针对特定 Linux 容器环境的验证结果和公开 PoC。[Wiz](https://www.wiz.io/blog/nginx-http2-rce-vulnerabilities)也独立验证了代码执行，但在披露时选择保留自己的样例。[CISA 在 CVE 记录中的评估](https://cveawg.mitre.org/api/cve/CVE-2026-123007)标注于 2026 年 11 月 18 日，状态为 `none`。这一时点的记录不能用来否定研究方已公开的材料，也不能把实验室结果当成真实入侵。
 
 NGINX 官方安全公告给出的开源版本范围如下：
 

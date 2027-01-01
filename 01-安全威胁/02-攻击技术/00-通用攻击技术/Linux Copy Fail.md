@@ -11,9 +11,11 @@ published_at: '2027-01-01'
 
 ## 漏洞概述
 
-2026 年 3 月 23 日，[Theori 团队](https://theori.io/news/b4f3a408-ed43-441e-844d-4e59259e5a7b)向 Linux 内核安全团队报告了用 Xint Code 发现的本地提权漏洞 Copy Fail（CVE-2026-31431），[4 月 29 日公开披露](https://copy.fail/)。普通用户在主机上运行的程序若能访问受影响的 `algif_aead` 接口，就可能改写只读文件的页缓存，进而取得 root 权限。**提权代码已公开**，[CISA 于 5 月 1 日将其列入已知遭利用漏洞目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-31431)。上游修复提交为 `a664bf3d603d`。以 Ubuntu 24.04 为例，标准 `linux` 包从 **6.8.0-117.117** 起修复，其他内核分支有各自的修复版本。
+2026 年 3 月 23 日，[Theori 团队](https://theori.io/news/b4f3a408-ed43-441e-844d-4e59259e5a7b)向 Linux 内核安全团队报告了用 Xint Code 发现的本地提权漏洞 Copy Fail（CVE-2026-31431），[4 月 29 日公开披露](https://copy.fail/)。普通用户在主机上运行的程序若能访问受影响的 `algif_aead` 接口，就可能改写只读文件的页缓存，进而取得 root 权限。**本地提权 PoC 已公开**，[CISA 于 5 月 1 日将其列入已知遭利用漏洞目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-31431)。上游修复提交为 `a664bf3d603d`。以 Ubuntu 24.04 为例，标准 `linux` 包从 **6.8.0-117.117** 起修复，其他内核分支有各自的修复版本。
 
 ## 影响范围与处置优先级
+
+[微软安全团队 2026 年 5 月 1 日的通报](https://www.microsoft.com/en-us/security/blog/2026/05/01/cve-2026-31431-copy-fail-vulnerability-enables-linux-root-privilege-escalation/)确认已有可工作的提权样例，并观察到早期测试活动。公开样例证明的是本地权限提升。调查一台主机时，还要分别确认谁先获得了运行任务的权限、该任务后来是否取得了更高权限。
 
 ### 哪些工作负载有机会接触内核接口
 
