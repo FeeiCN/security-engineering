@@ -9,11 +9,18 @@ published_at: '2027-01-01'
 
 # 2026 年 mod_php CVE-2026-151113 与 CVE-2026-150630：请求中止后可能执行任意代码
 
-2026 年 12 月 17 日，PHP 披露两项 `mod_php` 内存安全漏洞。notr1ch、n132 和 aquat1ca 报告的 [CVE-2026-151113](https://github.com/php/php-src/security/advisories/GHSA-6mvj-rw88-vq2q) 可在 PHP 错误页引发内部重定向时被未登录用户触发。另一项 [CVE-2026-150630](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r) 需要能让嵌套 PHP 子请求异常中止，公告未列报告人。两项均已在特定环境验证可用 Apache 工作进程权限执行命令。[公开样例](https://asec.ahnlab.com/en/97277/)分别演示了**前者崩溃、后者在测试应用中执行命令**，未核实在野利用。首次修复版本为 **8.2.37、8.3.38、8.4.29、8.5.14、8.6.1**，PHP-FPM 和 PHP-CGI 不受这两条路径影响。
+2026 年 12 月 17 日，PHP 披露两项影响 Apache 模块 `mod_php` 的内存安全漏洞。notr1ch、n132 和 aquat1ca 报告的 [CVE-2026-151113](https://github.com/php/php-src/security/advisories/GHSA-6mvj-rw88-vq2q) 涉及请求重入。未登录用户若能让 Apache 在原 PHP 请求结束前再次启动 PHP 请求，就可能触发漏洞，**仅配置 PHP 错误页不足以判定**。[CVE-2026-150630](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r) 则要求嵌套的 PHP 子请求异常中止后，父脚本继续使用受损状态，公告未列报告人。两项均在特定环境验证了以 Apache 工作进程身份执行命令的能力。[公开样例](https://asec.ahnlab.com/en/97277/)分别演示了前者崩溃、后者在测试应用中执行命令，尚未核实在野利用。首批修复版为 **8.2.37、8.3.38、8.4.29、8.5.14、8.6.1**。PHP-FPM 和 PHP-CGI 不走这两条路径。
 
 ## 先查谁在执行 PHP
 
 同样是 Apache 提供网页，加载 `apache2handler` 的工作进程会直接运行 PHP，反向代理到 FPM 的站点则把执行交给另一个进程。应按虚拟主机和实际处理器判断，命令行的 PHP 版本无法说明线上请求由谁处理。
+
+| 实际处理这条请求的方式 | 能否据此判定受影响 |
+|---|---|
+| Nginx 或 Apache 把请求交给 PHP-FPM | 这条请求不会进入有缺陷的 Apache PHP 模块 |
+| Apache 加载了 `mod_php`，尚未确认该站点的处理器 | 只能确认模块存在。同一台服务器可以为不同站点选择不同处理器 |
+| `mod_php` 执行 PHP 错误页 | 对第一项，要确认错误页是否在原请求还占用执行状态时启动。若原请求已完成清理，就没有两轮执行重叠 |
+| `mod_php` 在一个 PHP 页面中嵌入另一个 PHP 子请求 | 对第二项，要确认子请求中止后共享状态是否已恢复。换成静态错误页不会改变这种嵌入关系 |
 
 根据 [PHP 更新记录](https://www.php.net/ChangeLog-8.php)，下表各分支中早于所列版本的上游发行包需要检查。发行版回移补丁时以其安全公告为准。
 

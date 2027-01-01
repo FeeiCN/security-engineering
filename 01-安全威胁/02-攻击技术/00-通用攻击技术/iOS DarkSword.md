@@ -9,11 +9,11 @@ published_at: '2027-01-01'
 
 # 2026 年 iOS DarkSword：从 CVE-2025-31277 或 CVE-2025-43529 到内核提权
 
-2025 年底，Google 威胁情报团队（GTIG）观察到 iOS 攻击链 DarkSword 并向 Apple 报告，2026 年 3 月 18 日与 [Lookout](https://security.lookout.com/threat-intelligence/article/darksword)、iVerify 协同披露。使用 **iOS 18.4 至 18.7** 的设备访问被植入攻击代码的网页，无需安装 App，就可能遭遇由六项漏洞组合而成的攻击，导致内核内存被读写、消息和浏览记录被窃取。[GTIG 已捕获在野窃密载荷](https://cloud.google.com/blog/topics/threat-intelligence/darksword-ios-exploit-chain)，3 月 23 日又有[利用工具包外泄的报道](https://techcrunch.com/2026/03/23/someone-has-publicly-leaked-an-exploit-kit-that-can-hack-millions-of-iphones/)。iOS 18.7.2 已修复链中的两项内核漏洞，GTIG 确认到 **iOS 26.3** 时六项均已有修复。
+2025 年底，Google 威胁情报团队（GTIG）观察到 iOS 攻击链 DarkSword 并向 Apple 报告。2026 年 3 月 18 日，GTIG 与 [Lookout](https://security.lookout.com/threat-intelligence/article/darksword)、iVerify 协同披露。已分析的样本针对 **iOS 18.4 至 18.7**，用户访问被植入攻击代码的网页就可能遭到攻击。工具共涉及六项漏洞，其中两个网页入口按系统版本择一使用。攻击者可取得内核读写能力，窃取消息和浏览记录。[GTIG 已捕获在野窃密载荷](https://cloud.google.com/blog/topics/threat-intelligence/darksword-ios-exploit-chain)，3 月 23 日又有[利用工具包外泄的报道](https://techcrunch.com/2026/03/23/someone-has-publicly-leaked-an-exploit-kit-that-can-hack-millions-of-iphones/)。**iOS 18.7.2** 修复了两条路径共用的内核漏洞，足以打断文中这条链。到 **iOS 26.3**，GTIG 列出的六项漏洞均已有修复。
 
 ## 六个编号，两个网页入口
 
-DarkSword 根据系统版本选择 JavaScriptCore 漏洞。18.4 上使用的入口在 18.6 已经修复，攻击者为较新的系统换了另一个入口。下表按 GTIG 报告附录列出各模块对应的修复记录，资料截至 2027 年 1 月 1 日。
+以 iOS 18.4 和 18.6 为例。前者对应 CVE-2025-31277，后者已修复这一项，但样本改用 CVE-2025-43529。两种入口都通向同一组后续组件。下表按 GTIG 报告附录列出各模块对应的修复记录，资料截至 2027 年 1 月 1 日。
 
 | 漏洞 | 在攻击中的作用 | 报告列出的修复版本 |
 |---|---|---|

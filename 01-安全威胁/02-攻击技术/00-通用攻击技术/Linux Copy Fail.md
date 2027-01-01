@@ -3,13 +3,13 @@ slug: /linux-copy-fail
 title: 2026 年 Linux 内核 CVE-2026-31431：Copy Fail 可将本地普通用户提升为 root
 sidebar_label: Linux Copy Fail 本地提权
 icon: triangle-alert-icon
-description: 解释只读文件的页缓存为什么会被内核改写，核对 Ubuntu 修复版本、容器隔离条件与升级后的残留风险。
+description: 解释只读文件的页缓存为什么会被内核改写，对照 Ubuntu、Debian、RHEL 和 Amazon Linux 的修复依据，判断宿主机上的补丁是否生效。
 published_at: '2027-01-01'
 ---
 
 # 2026 年 Linux 内核 CVE-2026-31431：Copy Fail 可将本地普通用户提升为 root
 
-2026 年 3 月 23 日，[Theori 团队](https://theori.io/news/b4f3a408-ed43-441e-844d-4e59259e5a7b)向 Linux 内核安全团队报告了用 Xint Code 发现的 Copy Fail（CVE-2026-31431），[4 月 29 日公开披露](https://copy.fail/)。能在受影响主机上运行代码并使用 `AF_ALG` 相关接口的普通用户，可能借 `algif_aead` 改写只读文件的页缓存，进而取得 root 权限。**本地提权代码已公开**，[CISA 于 5 月 1 日确认存在在野利用](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-31431)。上游修复提交为 `a664bf3d603d`，[Ubuntu 22.04、24.04、25.10 的标准 linux 包](https://ubuntu.com/security/CVE-2026-31431)分别在 **5.15.0-179.189、6.8.0-117.117、6.17.0-29.29** 修复，云内核和 HWE 分支需另查。
+2026 年 3 月 23 日，[Theori 团队](https://theori.io/news/b4f3a408-ed43-441e-844d-4e59259e5a7b)向 Linux 内核安全团队报告了用 Xint Code 发现的本地提权漏洞 Copy Fail（CVE-2026-31431），[4 月 29 日公开披露](https://copy.fail/)。普通用户需要先在受影响主机上运行代码，并能访问 `AF_ALG` 的 `algif_aead` 接口，才可能改写只读文件的页缓存并取得 root 权限。**提权代码已公开**，[CISA 于 5 月 1 日将其列入已知遭利用漏洞目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-31431)。上游修复提交为 `a664bf3d603d`。以 Ubuntu 24.04 为例，标准 `linux` 包从 **6.8.0-117.117** 起修复，其他内核分支有各自的修复版本。
 
 ## 哪些工作负载有机会接触内核接口
 
@@ -17,15 +17,26 @@ published_at: '2027-01-01'
 
 受影响的 `algif_aead` 通过 `AF_ALG` 向用户进程提供内核中的认证加密功能。即使业务本身不用该功能，只要低权限进程可以请求它，内核仍可能按需加载模块。因此，只检查当前已加载的模块会漏掉一部分机器。
 
-截至 2027 年 1 月 1 日，[Ubuntu 漏洞记录](https://ubuntu.com/security/CVE-2026-31431)列出的部分 `linux` 源码包修复版本如下。
+## 为什么不能只看 Linux 内核版本号
 
-| Ubuntu | 修复版本 |
+发行版维护者可以把修复移植到仍在维护的旧分支，保留原有主版本号。例如 Debian 12 的 `6.1.170-1` 和 Ubuntu 24.04 的 `6.8.0-117.117` 都包含修复。把 Debian 的版本拿去和 Ubuntu 的数字比较，会把已经修好的机器误报为有风险。
+
+截至 2027 年 1 月 1 日，以下是按内核包查找修复的例子。先确定运行中的内核属于哪一行，再对照该分支的公告。
+
+| 发行版 | 修复依据 |
 |---|---|
-| 22.04 LTS | 5.15.0-179.189 |
-| 24.04 LTS | 6.8.0-117.117 |
-| 25.10 | 6.17.0-29.29 |
+| [Ubuntu](https://ubuntu.com/security/CVE-2026-31431) | 标准 `linux` 包在 22.04、24.04、25.10 分别从 5.15.0-179.189、6.8.0-117.117、6.17.0-29.29 修复。硬件支持内核（HWE）和云内核另列 |
+| [Debian](https://security-tracker.debian.org/tracker/CVE-2026-31431) | `linux` 源码包在 Debian 11、12、13 分别从 5.10.251-3、6.1.170-1、6.12.85-1 修复。Debian 11 的 `linux-6.1` 要查独立条目 |
+| [Red Hat Enterprise Linux](https://access.redhat.com/security/cve/cve-2026-31431) | 例如 RHEL 9 已发布修复。按具体产品、维护分支和内核包查对应 RHSA，不能把某一分支的结论套到全部 RHEL 主机 |
+| [Amazon Linux](https://explore.alas.aws.amazon.com/CVE-2026-31431.html) | Amazon Linux 2 Core 的 `kernel` 对照 ALAS2-2026-3289，Amazon Linux 2023 的 `kernel` 对照 ALAS2023-2026-1651。在线补丁按正在运行的版本单列 |
 
-同为 24.04，使用硬件支持内核（HWE）或云厂商内核的实例可能走不同的软件包分支。应以对应包的修复记录核对，不能直接拿主版本号的大小判断。
+[Ubuntu 的说明](https://ubuntu.com/blog/copy-fail-vulnerability-fixes-available)将影响范围限定在 26.04 之前的发行版，并提醒早期由 `kmod` 限制模块加载的临时措施会撤回。曾经应用过临时措施的机器，仍要核实内核补丁是否生效。
+
+### 装好包以后，哪一份内核还在运行
+
+`uname -r` 能显示当前运行的内核标识。用包管理器找到提供这份内核的包和完整修订号，再与同分支公告比较。若新包已经安装，机器却仍运行未修复的旧内核，又没有覆盖该漏洞的有效在线补丁，就要安排切换到新内核，通常需要重启。反过来，在线补丁可能让运行版本号保持不变，此时要核对补丁工具是否报告该修复已对当前内核生效。
+
+普通 Linux 容器共用所在节点的内核。仅更新容器镜像不会替换宿主机内核。节点已经运行修复版后，容器无需各自再装一份内核，但集群里其他可调度节点仍需逐台确认。
 
 ## 文件权限没有变化，执行内容为什么变了
 
@@ -88,6 +99,6 @@ aead_request_set_crypt(req, src, dst, used, ctx->iv);
 
 ## 补丁怎样保护只读输入
 
-[内核修复说明](https://ubuntu.com/security/CVE-2026-31431)将这条路径恢复为输入、输出分离的处理方式，显式复制需要传递的关联数据。这样输出端的临时写入不再依赖输入页可写。Ubuntu 还提供过限制模块加载的临时措施，已加载的模块和内建实现需要另行核对。
+[内核修复说明](https://ubuntu.com/security/CVE-2026-31431)将这条路径恢复为输入、输出分离的处理方式，显式复制需要传递的关联数据。这样输出端的临时写入不再依赖输入页可写。
 
-安装修复包后，应确认新内核已经运行，或对应的在线补丁已经生效。重启可以清空被改动的页缓存，无法清除攻击者获得 root 后另行写入的持久化文件。只做离线磁盘哈希比对也可能漏掉曾经发生的内存改动。若发现异常提权，应保留进程、身份切换和审计记录，再决定是否需要从可信镜像重建主机。
+重启可以清空被改动的页缓存，无法清除攻击者获得 root 后另行写入的持久化文件。只做离线磁盘哈希比对也可能漏掉曾经发生的内存改动。若发现异常提权，应保留进程、身份切换和审计记录，再决定是否需要从可信镜像重建主机。

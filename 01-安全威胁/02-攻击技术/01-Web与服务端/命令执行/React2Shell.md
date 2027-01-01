@@ -9,7 +9,7 @@ published_at: '2027-01-01'
 
 # 2025 年 React Server Components CVE-2025-55182：未经认证远程代码执行
 
-2025 年 11 月 29 日，Lachlan Davidson 向 Meta 报告了 React Server Components 的远程代码执行漏洞 React2Shell（CVE-2025-55182），[React 团队于 12 月 3 日披露并修复](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。使用受影响的 `react-server-dom-*` 包且能接收 RSC 请求的服务，即使没有自行编写 Server Function，也可能让未登录的攻击者以服务账号执行任意代码。**已有公开利用代码和在野攻击**，[AWS](https://aws.amazon.com/blogs/security/china-nexus-cyber-threat-groups-rapidly-exploit-react2shell-vulnerability-cve-2025-55182/) 和 [Google](https://cloud.google.com/blog/topics/threat-intelligence/threat-actors-exploit-react2shell-cve-2025-55182) 均观察到实际利用。受影响的 19.0、19.1、19.2 分支分别从 **19.0.1、19.1.2、19.2.1** 起修复此漏洞。
+2025 年 11 月 29 日，Lachlan Davidson 向 Meta 报告了 React Server Components（RSC）的远程代码执行漏洞 React2Shell（CVE-2025-55182）。[React 团队于 12 月 3 日披露并修复](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。如果服务端用受影响的 `react-server-dom-*` 包解码外部请求，未登录用户就可能以服务账号执行任意代码。即使业务没有编写服务端函数，也要核对框架是否启用了这条路径。**利用代码已公开**，[AWS](https://aws.amazon.com/blogs/security/china-nexus-cyber-threat-groups-rapidly-exploit-react2shell-vulnerability-cve-2025-55182/) 和 [Google](https://cloud.google.com/blog/topics/threat-intelligence/threat-actors-exploit-react2shell-cve-2025-55182) 均观察到在野攻击。三个 React 分支的首次修复版为 **19.0.1、19.1.2、19.2.1**，内置这些包的框架另有修复版本。
 
 ## 没写过 Server Function 的项目也要查什么
 
@@ -25,21 +25,32 @@ published_at: '2027-01-01'
 
 框架可能内置这些包。排查时应从实际运行的框架版本、构建产物和路由入手。只在项目顶层查找 `react`，既可能漏掉内置副本，也可能把只在构建机上出现的依赖当作线上暴露。
 
-## 为什么解码参数时会调用方法
+### 同样运行 Next.js 15，为什么结论会不同
 
-假设用户在结算页选择了一个收货地址。账单地址和送货地址指向同一个对象，运费还在计算。把这份数据交给另一端时，既要表达“两处用的是同一个地址”，也要表达“运费稍后才有结果”。这是理解 Flight 的简化例子，省略了协议编码。
+假设两个站点都部署了 Next.js 15.0.4。甲站只使用 Pages Router。乙站使用 App Router，在 Node.js 服务端接收 RSC 请求。按 [Next.js 官方公告](https://nextjs.org/blog/CVE-2025-66478)，甲站不受这一漏洞影响，乙站需要更新。若同一个项目同时使用两套路由，不能因为首页使用 Pages Router 就排除整个项目。
 
-**引用解决的是对象身份问题。** 如果只把地址抄两遍，接收方会得到两个内容相同的对象。用引用表示，接收方就知道应该把同一对象放回两个位置。恢复引用时，解码器要按字段找到相应的值。安全边界就在这里，发送方只能选择模型里确实存在的字段。
+| 部署情况 | 针对 React2Shell 的判断 |
+|---|---|
+| 仅使用 Pages Router，或该路由只在 Edge Runtime 执行 | 官方列为不受影响。混合部署仍要检查其余路由 |
+| Next.js 13.x、14.x 稳定版 | 官方列为不受影响。14.3.0-canary.77 及之后的 14.x 预览版另查 |
+| 使用 App Router 的 15.0 至 15.5 稳定分支 | 各分支首次修复版依次为 15.0.5、15.1.9、15.2.6、15.3.6、15.4.8、15.5.7 |
+| 使用 App Router 的 16.0 稳定分支 | 首次修复版为 16.0.7 |
 
-**等待结果引入了方法调用。** 假设运费已经算好，接收方可以直接拿到数字。如果拿到的是一个承诺稍后交付结果的对象，JavaScript 还得知道结果何时就绪。按照 [Promise 的解析规则](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/resolve)，处理带有可调用 `then` 方法的普通对象时，运行时会调用该方法来接收结果。这解释了为什么恢复数据的过程中会有代码运行。传入一个同名的字符串并不会让字符串变成函数。
+表中版本用于回查当时的部署。实际升级还要覆盖[后续披露的其他 RSC 漏洞](https://nextjs.org/blog/security-update-2025-12-11)，不要把首个修复版当作今天的升级目标。
+
+## 从一次结算请求看服务端怎样还原参数
+
+假设用户选了“账单地址与送货地址相同”。客户端把结算参数交给服务端，业务函数最终需要读到账单所在的城市。中间负责传递这些数据的协议叫 Flight，接收端要先把分段到达的数据还原成业务对象。下面用这次请求解释两个动作，省略实际协议编码。
+
+**找到同一个地址。** 如果把地址抄两遍，接收方得到的是两个内容相同的对象。用引用表示，解码器就能把同一个地址对象放回两个位置。读取账单城市时，它需要先找到地址，再从中取出城市字段。
+
+**等地址到齐。** 如果地址所在的数据块还没到，解码器必须先记下该把结果填到哪里。等依赖就绪，框架再调用之前登记的处理方法。JavaScript 有相应的[异步结果解析规则](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/resolve)，一个对象若有可调用的 `then` 方法，运行时可以通过它接收结果。单纯写入一个同名字符串不会让字符串变成函数。
 
 ## 对象自己的字段和继承来的方法
 
 JavaScript 读取属性时，会先查对象自身，再沿原型链查找。一个地址对象可能只有城市和街道两个字段，程序仍能从它的原型上找到通用方法。正常编程依赖这种行为，但通信协议的字段范围要窄得多。**服务端能从对象上读到某个值，不代表发件人有权引用它。**
 
-假设账单地址复用送货地址里的城市。送货地址已经解码时，框架可以立即读取城市。若地址所在的数据块尚未到达，框架要记住“将来把这个城市填到账单的哪个位置”。前一种情况需要一个字段值，后一种情况还需要框架维护的等待记录。只有解码器知道哪些数据块已经就绪，哪个位置还欠一个值。
-
-### 等待记录由谁维护
+### 框架如何区分已经到达和仍需等待的数据
 
 [React 19.2.1 的 `getOutlinedModel`](https://github.com/facebook/react/blob/v19.2.1/packages/react-server/src/ReactFlightReplyServer.js#L839-L891)在读取下一段路径前，先判断当前值是否为内部的 `ReactPromise`。如果是，它先处理数据块的状态。
 
@@ -62,7 +73,7 @@ flowchart TD
   G[修复版核对字段归属] -.->|限制这一步可读的值| D
 ```
 
-图中实线表示正常数据关系，虚线标出越界引用及修复位置。这里用结算数据示意引用与异步处理的区别，依据 [React 对 FlightReplyServer 的修订](https://github.com/facebook/react/pull/35277)和 [React 安全公告](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。图中的运费计算只用来解释异步语义，漏洞并不要求网站具备结算功能。
+图中实线表示正常数据关系，虚线标出越界引用及修复位置。这里用结算数据示意引用与异步处理的区别，依据 [React 对 FlightReplyServer 的修订](https://github.com/facebook/react/pull/35277)和 [React 安全公告](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)。地址示例只说明框架怎样还原参数，漏洞并不要求网站具备结算功能。
 
 ### `getOutlinedModel` 读到的究竟是谁的属性
 
