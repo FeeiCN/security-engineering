@@ -1,12 +1,15 @@
 ---
 slug: /equifax-breach
 title: 2017年Equifax遭Struts漏洞攻击致约1.47亿人信息泄露
+headline: ['Equifax 遭 Struts 漏洞攻击', '约 1.47 亿人信息泄露']
+share_title: Equifax 数据泄露事件
+share_subtitle: 一个门户的漏洞，为什么会波及约 1.47 亿人？
 sidebar_position: -2017
 description: 还原 Equifax 攻击者利用未修补的 Struts 漏洞、共享凭据和数据库访问缺口窃取个人信息的过程，分析补丁遗漏、权限扩张与流量检测失效的成因及阻断办法。
 icon: history-circle-icon
 ---
 
-2017 年 5 月 13 日至 7 月 30 日，攻击者利用美国征信机构 Equifax 在线争议门户未修补的 Apache Struts 漏洞控制应用服务器，从挂载的共享目录中取得明文凭据，访问其他数据库并分批窃取数据，[约 1.47 亿人](https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach)的姓名、出生日期、社会安全号码等信息泄露。Equifax 在 7 月 29 日更新流量检查证书后发现异常，次日下线门户，9 月 7 日公开事件。美国司法部于 2020 年[起诉四名中国军方人员](https://www.justice.gov/archives/opa/pr/chinese-military-personnel-charged-computer-fraud-economic-espionage-and-wire-fraud-hacking)，指控其实施入侵、窃取个人信息及商业秘密。
+2017 年 5 月 13 日至 7 月 30 日，攻击者利用美国征信机构 Equifax 在线争议门户未修补的 Apache Struts 漏洞控制应用服务器，从挂载的共享目录中取得明文凭据，访问其他数据库并分批窃取数据。[美国联邦贸易委员会（FTC）在 2019 年披露](https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach)，约 1.47 亿人的姓名、出生日期、社会安全号码等信息泄露。Equifax 在 7 月 29 日更新流量检查证书后发现异常，次日下线门户，9 月 7 日公开事件。美国司法部于 2020 年[起诉四名中国军方人员](https://www.justice.gov/archives/opa/pr/chinese-military-personnel-charged-computer-fraud-economic-espionage-and-wire-fraud-hacking)，指控其实施入侵、窃取个人信息及商业秘密。
 
 ## 攻击经过
 
