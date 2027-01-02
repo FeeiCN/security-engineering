@@ -26,14 +26,9 @@ Sub2API = 协议适配器 + 上游凭证池 + 智能调度器
 
 读后面的账务分析时，先把“客户端收到回复”和“用量写入账本”分开。两件事可能由不同组件记录，单拿客户端截图无法核对最终扣费。核对一笔费用时，先说明用什么标识把入口请求、上游尝试和账务记录连在一起。尤其注意重试。一次客户端请求可能对应多次上游尝试，统计尝试次数得不出最终记账笔数。
 
-| 项目 | 固定值 |
-|---|---|
-| **官方仓库** | [`Wei-Shaw/sub2api`](https://github.com/Wei-Shaw/sub2api) |
-| **发布版本** | [`v0.1.151`](https://github.com/Wei-Shaw/sub2api/releases/tag/v0.1.151) |
-| **Commit** | [`deff3123ded1d14e51df1fd1286e3d43ed9ec9bd`](https://github.com/Wei-Shaw/sub2api/commit/deff3123ded1d14e51df1fd1286e3d43ed9ec9bd) |
-| **发布日期** | 2026-07-10 |
-| **复核日期** | 2026-07-11 |
-| **复核方法** | 静态阅读固定 tag 的路由、中间件、Handler、Service、Repository、前端、迁移和部署文件；未连接真实上游账号 |
+本文核对的是 [`Wei-Shaw/sub2api`](https://github.com/Wei-Shaw/sub2api) 于 2026-07-10 发布的 [`v0.1.151`](https://github.com/Wei-Shaw/sub2api/releases/tag/v0.1.151)（提交 [`deff3123`](https://github.com/Wei-Shaw/sub2api/commit/deff3123ded1d14e51df1fd1286e3d43ed9ec9bd)）。
+
+2026-07-11 复核仅限于静态阅读这个版本的路由、中间件、Handler、Service、Repository、前端、迁移和部署文件，未连接真实上游账号。
 
 后续版本可能改变路由、调度权重、计费口径和配置默认值。本文所有源码链接都固定到 `v0.1.151`，不能拿 `main` 分支的新行为反向解释这个快照。
 

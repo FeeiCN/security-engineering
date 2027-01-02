@@ -43,8 +43,4 @@ description: 从基础法律、通用安全管理和风险评估进入具体业�
 
 ## 本主题标准
 
-标准号链接到站内正文；“官方来源”用于核对正式文本。
-
-| 标准 | 名称 | 来源 |
-| --- | --- | --- |
-| [GB/T 25069-2022](./GB-T-25069-2022-术语.md) | 信息安全技术 术语 | [官方来源](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=56123482721B1AC3CEDCD3B5C022CAD8) |
+[GB/T 25069-2022](./GB-T-25069-2022-术语.md)《信息安全技术 术语》（[官方来源](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=56123482721B1AC3CEDCD3B5C022CAD8)）

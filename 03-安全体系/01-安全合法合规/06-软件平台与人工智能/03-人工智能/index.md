@@ -26,8 +26,4 @@ description: 按算法推荐、深度合成、生成式AI和拟人化服务关�
 
 ## 本主题标准
 
-标准号链接到站内正文；“官方来源”用于核对正式文本。
-
-| 标准 | 名称 | 来源 |
-| --- | --- | --- |
-| [GB/T 42888-2023](./GB-T-42888-2023-机器学习算法安全评估规范.md) | 信息安全技术 机器学习算法安全评估规范 | [官方来源](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=E7170BA58AE37AACF4170242EFD25183) |
+[GB/T 42888-2023](./GB-T-42888-2023-机器学习算法安全评估规范.md)《信息安全技术 机器学习算法安全评估规范》（[官方来源](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=E7170BA58AE37AACF4170242EFD25183)）
