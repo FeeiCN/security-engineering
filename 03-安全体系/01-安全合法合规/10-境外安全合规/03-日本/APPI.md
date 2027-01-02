@@ -8,7 +8,7 @@ description: 区分APPI的数据对象、第三方与境外提供，按四类泄
 
 # APPI 日本个人信息保护法
 
-日本业务应按APPI的对象、角色和触发条件建立个人信息控制。中国个保法和GDPR中的分类、同意及事件时钟，不能直接搬到日本。本文依据PPC公布的[法律体系](https://www.ppc.go.jp/en/legal/)、[通则指南](https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/)和[外国第三方提供指南](https://www.ppc.go.jp/personalinfo/legal/guidelines_offshore/)，日文正式文本为准，英文译文辅助理解。
+日本业务涉及哪些个人信息、由谁处理、何时需要报告？按日本个人信息保护委员会公布的[法律体系](https://www.ppc.go.jp/en/legal/)、[通则指南](https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/)和[外国第三方提供指南](https://www.ppc.go.jp/personalinfo/legal/guidelines_offshore/)核对，引用以日文正式文本为准。
 
 会员系统给顾客分配了内部编号。门店只看到编号，总部还能用它查回姓名和联系方式。把能使用对照表的人员、系统和操作条件写清楚。仅凭门店画面没有姓名，还无法判断总部交付给其他人的材料能否关联到个人。
 

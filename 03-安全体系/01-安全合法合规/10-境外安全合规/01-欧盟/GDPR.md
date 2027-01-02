@@ -8,7 +8,7 @@ description: 从地域适用和控制者处理者角色判断GDPR义务，分别
 
 # GDPR 欧盟通用数据保护条例
 
-GDPR应按处理活动和角色判断。主体在欧盟外、服务器在其他地区，都不足以直接排除适用；仅因网站能从欧盟访问，也不能直接认定全部业务适用。本文依据[Regulation (EU) 2016/679正式文本](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679)，以下工程流程与测试为实施建议。
+判断 GDPR 是否适用，要查谁为谁处理了哪些数据。只看服务器位置或网站能否从欧盟访问，得不出结论。法规依据见[Regulation (EU) 2016/679正式文本](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679)，下文的工程流程与测试是实施建议。
 
 [第1—99条正文英中对照](#gdpr-articles-fulltext) · [第32条处理安全](#gdpr-article-32) · [第33条事件通知](#gdpr-article-33) · [第83条行政罚款](#gdpr-article-83)
 

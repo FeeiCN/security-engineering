@@ -8,7 +8,7 @@ description: 按金融实体及豁免判断DORA，串联ICT风险、重大事件
 
 # DORA 欧盟数字运营韧性法案
 
-DORA（[Regulation (EU) 2022/2554](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554)）自2025年1月17日起适用。它把ICT风险治理、事件报告、韧性测试和第三方风险联系起来；不能仅准备一次渗透测试或一份供应商问卷即认为完成。
+DORA（[Regulation (EU) 2022/2554](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554)）自 2025 年 1 月 17 日起适用。下文从金融机构的 ICT 风险管理、事件报告、韧性测试和第三方服务四方面查找要求。
 
 [基础法规（EU）2022/2554：英中全文](#dora-base-fulltext) · [第2条适用范围](#dora-base-article-2) · [第16条简化框架](#dora-base-article-16) · [第30条合同要求](#dora-base-article-30)
 
