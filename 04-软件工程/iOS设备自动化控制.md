@@ -5,9 +5,9 @@ icon: phone-icon
 description: 从零打通 Mac、Xcode、Appium、WebDriverAgent 和 iPhone，建立可复用的 iOS 真机自动化控制流程。
 ---
 
-iOS 真机自动化的目标，是让一台未越狱 iPhone 成为可以被脚本稳定驱动的执行端。它能打开 App、点击按钮、读取页面树、截图、滚动页面，并把屏幕上合法可见的信息沉淀成结构化数据。
+先让 Mac 控制一台未越狱的 iPhone 打开 Safari，拿到截图和页面树。两样都对得上，再写点击、滚动和读取页面的脚本。
 
-下面按可实际操作的顺序写。即使之前没有做过 iOS 自动化，也可以按步骤从环境准备、设备信任、WDA 签名、首次运行，一直走到支付宝资产采集和 Health Auto Export 服务器启动。
+如果你只想同步健康数据，可以跳过这套界面自动化。当前定时任务直接连接 iPhone 上的 Health Auto Export 局域网 TCP 服务，连接失败会重试，仍无响应就报错。它不会通过 WDA 打开 App。
 
 ## 先看全链路
 
@@ -137,7 +137,7 @@ Xcode -> Settings -> Accounts
 ABCDE12345
 ```
 
-证书名称里括号中的字符串不一定是可用 Team ID。脚本里要填的是 Xcode Accounts 或 provisioning profile 里的 Team ID。
+从 Xcode 的 Accounts 或 provisioning profile 中核对 Team ID，再填入脚本。证书名称括号里的字符串可能是其他标识。
 
 再准备一个 WDA bundle id。格式建议使用自己能控制的命名空间：
 
@@ -447,9 +447,9 @@ python3 scripts/ios_appium_capture.py \
 
 这能把问题缩小到“导航变了”还是“数据页结构变了”。
 
-## 最终案例
+## 早期案例：在同一台 iPhone 上连续操作多个 App
 
-这次实际落地的流程是：用同一台 iPhone 先采集支付宝理财持仓，再打开财通证券采集证券资产和持仓，最后打开这台 iPhone 上的 Health Auto Export App，并启动它的服务器。Health Auto Export 服务器运行在 iPhone 上，Mac 只是通过 Appium 控制它点开。
+当时我先采集支付宝理财持仓，再打开财通证券，最后让 Appium 在 iPhone 上点开 Health Auto Export 的服务器开关。下面保留当时的操作记录。
 
 准备条件：
 
@@ -518,7 +518,7 @@ python3 scripts/ios_appium_capture.py \
   --nav-timeout 25
 ```
 
-这个命令默认会在支付宝采集完成后继续同步财通证券，然后启动 Health Auto Export 服务器。支付宝数据会写入：
+当时这条命令依次处理支付宝、财通证券和 Health Auto Export。支付宝数据写入以下位置。
 
 ```text
 static/data/invest/YYYY/MM/DD/alipay.json
@@ -634,4 +634,4 @@ Health Auto Export 页面是否显示「停止服务器」或 9000 端口
 
 自动停止依赖页面签名。每滚动一屏，脚本根据 XML 中的文本、坐标、尺寸生成 hash；如果签名重复，就认为已经到底或页面不再滚动。这个判断比固定滚动次数更稳定。
 
-这条链路稳定后，iPhone 就可以作为个人数据系统的一部分：它负责打开那些没有公开 API、但屏幕上可以合法查看的 App 页面；脚本负责控制、截图、解析和落盘；站点或报表再消费这些结构化数据。
+排查漏项时，先对照最后两屏截图和 XML。如果列表还在加载，两次页面签名相同也可能只是内容没刷新。

@@ -2,25 +2,24 @@
 slug: /install-windows-on-macos
 title: Install Windows on macOS
 icon: terminal-icon
+description: Install Windows 11 Arm64 on an Apple silicon Mac using VMware Fusion and an ISO or an existing virtual disk.
 ---
 
-
-
-This walkthrough uses VMware Fusion on a Mac with Apple silicon. Check the chip in **About This Mac** before downloading the Windows image. The Arm64 image below is for the Apple silicon path.
+Open **About This Mac** and check the chip. This guide covers Windows 11 Arm64 in VMware Fusion on Apple silicon.
 
 <!-- truncate -->
 
-## Download ARM Windows11
+## Download Windows 11 Arm64
 
 Download the [Windows 11 Arm64 ISO from Microsoft](https://www.microsoft.com/en-us/software-download/windows11arm64). If you are starting with an ISO, skip the VHDX conversion below.
 
-## Download VMWare Fusion
+## Get VMware Fusion
 
-[https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion](https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion)
+[VMware Fusion overview](https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion)
 
-[https://support.broadcom.com/group/ecx/productdownloads?subfamily=VMware%20Fusion](https://support.broadcom.com/group/ecx/productdownloads?subfamily=VMware%20Fusion)
+[Download VMware Fusion from Broadcom](https://support.broadcom.com/group/ecx/productdownloads?subfamily=VMware%20Fusion)
 
-### Convert an existing VHDX disk to VMDK
+## Optional: Convert an existing VHDX disk to VMDK
 
 This optional example uses an older Insider Preview disk. Conversion writes a separate virtual disk. Renaming the file does not change its format. Keep the source disk until the new VM boots and you have checked your files.
 
@@ -32,7 +31,10 @@ qemu-img convert -O vmdk Windows11_InsiderPreview_Client_ARM64_en-us_27718.VHDX 
 
 ## Install Windows on VMware Fusion
 
-For an ISO, create a new VM and select the image as installation media. For a converted VMDK, attach the existing virtual disk instead. After setup, restart the VM and check that it boots from its virtual disk without returning to the installer.
+- **ISO:** Create a new virtual machine and select the ISO as installation media.
+- **VMDK:** Attach the converted disk as an existing virtual disk.
+
+After setup, restart the virtual machine. It should boot from its virtual disk without returning to the installer.
 
 ![](/media/install-windows-on-macos/image-1.png)
 ![](/media/install-windows-on-macos/image-2.png)
