@@ -50,7 +50,7 @@ flowchart TB
 
 </div>
 
-实线表示公开材料记录的事件或处置。虚线标出了未公开的权限链和建议控制的位置。[Salesloft 调查摘要](https://trust.salesloft.com/?uid=Drift%2FSalesforce+Security+Notification) · [Cloudflare 复盘](https://blog.cloudflare.com/response-to-salesloft-drift-incident/)
+实线表示公开记录，虚线旁分别注明尚未披露的环节和防护建议。[Salesloft 调查摘要](https://trust.salesloft.com/?uid=Drift%2FSalesforce+Security+Notification) · [Cloudflare 复盘](https://blog.cloudflare.com/response-to-salesloft-drift-incident/)
 
 ## 聊天集成为什么能读到历史工单
 

@@ -42,7 +42,7 @@ flowchart TB
 
 </div>
 
-图可横向滚动。两条标有「建议」的连线指向可阻断的位置。图中外部接收节点依据 Codecov 对整个事件的调查，HashiCorp 分支表示其调查确认的私钥暴露范围。[Codecov 安全通告](https://about.codecov.io/security-update/) · [HashiCorp 安全公告](https://discuss.hashicorp.com/t/hcsec-2021-12-codecov-security-event-and-hashicorp-gpg-key-exposure/23512)
+外部接收节点来自[Codecov 安全通告](https://about.codecov.io/security-update/)，私钥暴露范围见[HashiCorp 安全公告](https://discuss.hashicorp.com/t/hcsec-2021-12-codecov-security-event-and-hashicorp-gpg-key-exposure/23512)。两条“建议”连线标出可以干预的位置。
 
 ## 一把发布密钥暴露后，下载方也要更新信任
 

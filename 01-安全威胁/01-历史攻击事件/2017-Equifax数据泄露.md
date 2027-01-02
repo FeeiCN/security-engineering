@@ -17,7 +17,7 @@ icon: history-circle-icon
 
 ACIS（Automated Credit Investigation System）是消费者向 Equifax 提出信用记录异议的系统。例如，消费者发现报告里有不属于自己的账户，可以通过这个公网门户发起争议处理。它的正常业务只需要访问 3 个数据库。
 
-攻击者先获得门户服务器的执行能力，再利用服务器能读取的凭据扩大数据库访问范围。下图把这条路径与实际发现、处置连起来；虚线连接本文建议及其作用位置，措施均以“建议”标明，可横向滚动。
+图中实线连接调查还原的访问和处置过程，虚线标出建议在哪一步干预。
 
 <div class="incident-diagram" role="region" tabindex="0" aria-label="Equifax 从 Struts 漏洞入侵到跨库窃取、发现处置及建议阻断位置，可横向滚动">
 

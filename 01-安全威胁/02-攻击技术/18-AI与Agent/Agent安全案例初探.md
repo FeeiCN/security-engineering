@@ -7,7 +7,7 @@ published_at: '2026-10-25'
 
 # Agent 安全案例初探
 
-首批案例来自公开的一手研究材料，记录攻击成立条件与信任边界。本文仅完成公开资料分析，**没有进行本地 PoC 复现**；披露演示不等于生产环境实际入侵。系统性控制原则见[Agent 与工具调用安全](/ai-agent-tool-security)，证据要求见[AI Agent 安全研究方法](/ai-agent-security-research)。
+以下案例依据公开的一手研究，未在本地复现。研究演示与生产事件分开记录。控制设计见[Agent 与工具调用安全](/ai-agent-tool-security)，证据要求见[AI Agent 安全研究方法](/ai-agent-security-research)。
 
 ## Semantic Kernel：模型参数进入动态执行
 

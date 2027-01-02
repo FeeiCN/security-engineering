@@ -36,7 +36,7 @@ UHG 在 [2024 年 3 月 18 日的更新](https://www.unitedhealthgroup.com/newsr
 
 HHS 后续记录了通知和人数的变化：2024 年 10 月报告约一亿份个人通知已发送，2025 年 1 月报告约 1.3 亿份通知已发送、约 1.9 亿人受影响，7 月 31 日受影响人数更新至约 1.927 亿。
 
-下图保留数据窃取、加密与主动隔离三条影响关系；虚线为本文建议，可横向滚动。
+数据失窃、加密和主动隔离分别影响了哪些业务？图中分三条线列出，虚线为防护建议。
 
 <div class="incident-diagram" role="region" tabindex="0" aria-label="Change Healthcare 从缺少 MFA 的入口到窃取、勒索及医疗业务中断，可横向滚动">
 

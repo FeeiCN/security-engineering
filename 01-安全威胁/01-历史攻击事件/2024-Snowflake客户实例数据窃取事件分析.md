@@ -34,7 +34,7 @@ Mandiant 在 4 月收到数据线索并受聘调查一名受害方，5 月 22 �
 
 Snowflake 在 [2024 年 9 月公告](https://www.snowflake.com/en/blog/multi-factor-identification-default/)中宣布，从 10 月起新建账号内的人类用户默认强制 MFA。后续[单因素密码退出安排](https://docs.snowflake.com/en/user-guide/security-mfa-rollout)把人类密码登录和非人类服务账号分开处理，2026 年全量阶段按账号滚动实施，并允许部分延期与例外账号类型。
 
-下图将身份复用和数据输出分开；虚线为本文建议，可横向滚动。
+图中分开标出身份复用和数据导出，虚线为防护建议。
 
 <div class="incident-diagram" role="region" tabindex="0" aria-label="Snowflake 从历史客户凭证到查询、暂存和下载，可横向滚动">
 
