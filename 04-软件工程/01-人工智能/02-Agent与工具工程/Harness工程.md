@@ -18,16 +18,14 @@ Harness 是包在模型外面的执行环境。它接收模型提出的行动请
 
 ## Harness Architecture：先定义模型外的控制面
 
-Harness 的核心不是某一种 Worktree 或命令执行方式，而是把模型不能自行决定的控制放在模型之外。一套完整 Harness 至少要回答六件事：
+Harness 的核心不是某一种 Worktree 或命令执行方式，而是把模型不能自行决定的控制放在模型之外。一套完整的 Harness 至少要回答六个问题。
 
-| 控制面 | 要回答的问题 |
-|---|---|
-| **Identity** | 谁在行动？哪个 Human / Agent / Model / Delegation 对应这次运行？ |
-| **Work Object** | 这次工作属于哪个任务，相关 Context、Patch、CI、Review、Approval 如何关联？ |
-| **Capability** | Agent 能读什么、写什么、调用什么，哪些动作需要额外授权？ |
-| **State & Evidence** | 哪些是模型观察，哪些是宿主确认的权威状态，证据如何引用？ |
-| **Gate** | 什么条件满足后才能进入下一阶段或宣布成功？ |
-| **Recovery** | 中断、超时、部分副作用和失败后从哪里恢复，如何避免重复执行？ |
+- **Identity**：谁在行动？哪个 Human / Agent / Model / Delegation 对应这次运行？
+- **Work Object**：这次工作属于哪个任务，相关 Context、Patch、CI、Review、Approval 如何关联？
+- **Capability**：Agent 能读什么、写什么、调用什么，哪些动作需要额外授权？
+- **State & Evidence**：哪些是模型观察，哪些是宿主确认的权威状态，证据如何引用？
+- **Gate**：什么条件满足后才能进入下一阶段或宣布成功？
+- **Recovery**：中断、超时、部分副作用和失败后从哪里恢复，如何避免重复执行？
 
 可以把运行关系压缩为：
 
@@ -280,14 +278,12 @@ git diff "$BASE_SHA" -- src/auth tests/auth
 
 上面的普通 `git status` 便于人工查看；Harness 使用后续两个带 `-z` 的命令执行完整路径策略。Gate 至少检查以下内容：
 
-| Gate | 通过条件 |
-|---|---|
-| **回归测试** | 同一测试具备修复前失败、修复后通过的两份命令证据 |
-| **外部 URL** | `https://evil.example` 在修复后仍被拒绝，不会成为重定向目标 |
-| **认证测试集** | 契约指定的 `tests/auth` 测试全部通过 |
-| **静态检查** | `npm run typecheck` 正常退出 |
-| **路径范围** | 修改、删除和未跟踪路径全部匹配两个允许目录 |
-| **差异质量** | `git diff --check "$BASE_SHA"` 通过，人工或规则检查确认没有硬编码、无关重构和调试残留 |
+- **回归测试**：同一测试具备修复前失败、修复后通过的两份命令证据。
+- **外部 URL**：`https://evil.example` 在修复后仍被拒绝，不会成为重定向目标。
+- **认证测试集**：契约指定的 `tests/auth` 测试全部通过。
+- **静态检查**：`npm run typecheck` 正常退出。
+- **路径范围**：修改、删除和未跟踪路径全部匹配两个允许目录。
+- **差异质量**：`git diff --check "$BASE_SHA"` 通过，人工或规则检查确认没有硬编码、无关重构和调试残留。
 
 测试和 diff 是外部验证。模型声称“已经修好”、工具返回“写入成功”或代码看起来合理，都不能替代这些 Gate。任何必需 Gate 失败时，权威状态保持 `active`、`blocked` 或 `interrupted`，不能进入 `succeeded`。
 

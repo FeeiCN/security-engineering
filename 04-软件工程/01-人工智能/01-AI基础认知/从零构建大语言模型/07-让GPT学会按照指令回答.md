@@ -58,13 +58,13 @@ description: 用指令与参考回答继续训练 GPT，理解提示格式、填
 
 预训练时，原始文章自身就提供了下一个 token 的目标；做指令微调时，仅有“请改写这句话”并不能自动告诉程序什么回答合适，所以需要准备带参考回答的数据。
 
-仓库的[指令数据](https://github.com/rasbt/LLMs-from-scratch/blob/f49cad747931fe6af0a7d2802cd480d1c1a0ec8e/ch07/01_main-chapter-code/instruction-data.json)中，每条样本包含：
+仓库的[指令数据](https://github.com/rasbt/LLMs-from-scratch/blob/f49cad747931fe6af0a7d2802cd480d1c1a0ec8e/ch07/01_main-chapter-code/instruction-data.json)中，`instruction` 说明要模型做什么，`input` 提供所需材料，可以为空，`output` 是供训练使用的参考回答。下面这条样本要求模型用明喻改写一句话。
 
-| 字段 | 含义 | 例子 |
-| --- | --- | --- |
-| `instruction` | 要模型做什么 | Rewrite the sentence using a simile. |
-| `input` | 完成任务所需的材料，可为空 | The car is very fast. |
-| `output` | 供训练使用的参考回答 | The car is as fast as lightning. |
+> **instruction**　Rewrite the sentence using a simile.
+>
+> **input**　The car is very fast.
+>
+> **output**　The car is as fast as lightning.
 
 这些参考回答来自教材作者为本章准备的数据集。对于改写、解释等开放任务，一条指令可以有多个合理回答；数据集提供其中一种，供训练时比较。
 
