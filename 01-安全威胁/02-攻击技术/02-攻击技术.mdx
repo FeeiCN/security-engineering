@@ -17,6 +17,23 @@ import ThreatExplorer from '@site/src/components/ThreatExplorer';
 
 图中的场景用于推演风险。例如选定一条影响账号的路径后，先写出账号实际能办理的业务，再判断可能损失。如果付款还需独立复核，应把复核是否有效列为待查条件，不能从账号失陷直接推断资金已转出。用一笔脱敏付款记录对照发起人、批准人和银行处理结果，标出哪一步仍然只是推测。选择[事件复盘](/cyber-incidents)中的具体环节，可对照已披露的事实。仅凭手法相似，无法认定攻击者身份。
 
+## 漏洞案例分析
+
+研究者验证了某项风险，和已经发生入侵、造成损失，需要不同的证据。案例按技术归类，已披露的入侵经过见[安全事件复盘](/cyber-incidents)。
+
+- **Web 与服务端**　[文件上传](/cms-file-upload)、[短信平台](/platform-sqli)、[建站平台](/website-builder-sqli)、[社交平台](/ssrf-getshell)。
+- **软件供应链与研发基础设施**　[云平台密钥泄露](/github-leak-getshell)、[站点部署凭据泄露](/site-getshell)。
+
+## 搜得到一个人，能知道他多少事？ {/* #搜索与身份冒用 */}
+
+你把用户名告诉刚认识的朋友，方便他在交友约会平台找到你。你也把手机号留给了同事，却未必愿意让他凭这个号码找到你的约会资料。[Signal 的隐私设置](https://support.signal.org/hc/en-us/articles/6712070553754-Phone-Number-Privacy-and-Usernames)就区分了“谁能看到我的号码”和“谁能用号码找到我”。
+
+**身份关联。** 哪怕只显示“该号码已注册”，同事也有了答案。搜索限制了，登录和找回账号也得看。[Twitter 曾披露](https://blog.x.com/en/privacy/an-issue-affecting-some-anonymous-accounts)，登录流程会泄露手机号或邮箱对应的账号。
+
+**扫号和撞库。** 批量判断哪些号码注册过，叫扫号。[Facebook 曾关闭手机号搜索](https://about.fb.com/news/2018/04/restricting-data-access/)，因为有人借此批量关联号码和公开资料。[撞库](https://community.owasp.org/attacks/Credential_stuffing)则是用已泄露的账号密码组合尝试登录。知道谁注册过，不等于能登录他的账号。
+
+**身份冒用。** 真名和真人头像方便朋友认出你，也可能被人拿去冒充你。照片还可能被用来合成 AI 视频。[有人曾用伪造视频尝试骗过身份核验](https://www.fincen.gov/system/files/shared/FinCEN-Alert-DeepFakes-Alert508FINAL.pdf#page=2)，但不能据此断定一张头像就能通过人脸核验。
+
 进入[安全体系设计](/security-design)时，先明确[安全目标](/security-goals)，再判断哪些威胁可能造成无法接受的损失。
 
-[业务与技术](/software-engineering) · [威胁模型](/security-threats#威胁模型与风险判断) · [安全失效的原因](/security-design#安全失效的原因) · [实战检验](/security-drill)
+[搜索结果的授权判断](/security-engineering#系统允许查谁有权查) · [威胁模型](/security-threats#威胁模型与风险判断) · [安全失效的原因](/security-design#安全失效的原因) · [实战检验](/security-drill)

@@ -29,7 +29,7 @@ description: 把 AI 当作被保护的系统，从数据与模型、业务连接
 - 分批发布中途断网，按[授权服务失联时的执行权限](/agent-authorization-outage)判断下一批重启能否开始。
 - 采购任务停止后，按[权限撤销与异步重试](/agent-authorization-revocation)中的时间线，核对哪些任务还在排队、批准是否已用过、供应商是否已经接单。
 
-如果正在把研发 Agent 接入测试、发布和运维流程，可以参考 [Thorsten Ball：我如何与 Agents 协作](./Thorsten%20Ball如何与Agent协作.md)，为 Agent 提供足够的运行证据，并在发布、切换开关和对外发送时核对实际授权。
+如果正在把研发 Agent 接入测试、发布和运维流程，可以参考 [Thorsten Ball：我如何与 Agents 协作](/thorsten-ball-agent-collaboration)，为 Agent 提供足够的运行证据，并在发布、切换开关和对外发送时核对实际授权。
 
 ## 建立上线与运行闭环
 
