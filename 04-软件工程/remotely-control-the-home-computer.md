@@ -1,66 +1,75 @@
 ---
 slug: /remotely-control-the-home-computer
-title: Remotely Control Your Home Computer
+title: 在外面怎么远程操作家里的 Mac
 icon: home-icon
+description: 先在家里试通 Mac 屏幕共享，再用家庭 VPN 从外网连接。连不上或画面卡顿时，按症状排查。
 ---
 
-
-
-远程操作家里的 Mac，先在家中局域网验证屏幕共享，再通过受信任的专用网络从外部接入。只给需要的账号开放共享，不把屏幕共享、数据库或 NAS 管理端口直接映射到公网。下文的公网地址和 DDNS 记录用于解释网络环境，远程桌面不必照做。
+在家时，先用另一台 Mac 连上家里这台 Mac 的屏幕。出门后多做一步，先接入家庭 VPN，再用同一个内网地址连接。下面假设你已经有能访问家庭局域网的 VPN。
 
 <!-- truncate -->
 
-## Apply Internet IP
+## 在家先连一次
+
+在家里的 Mac 上按 [Apple 屏幕共享说明](https://support.apple.com/guide/mac-help/turn-screen-sharing-on-or-off-mh11848/mac)启用服务，只允许指定用户访问。先用局域网里的另一台设备验证连接和退出。
+
+![](/media/remotely-control-the-home-computer/image.jpg)
+![](/media/remotely-control-the-home-computer/image-1.jpg)
+
+记下家里这台 Mac 的局域网地址。在另一台 Mac 上打开“屏幕共享”，新建连接，输入刚才记下的地址，用获准的账号登录。能看到桌面、移动鼠标，再断开连接。
+
+![](/media/remotely-control-the-home-computer/screen-sharing.jpg)
+![](/media/remotely-control-the-home-computer/screen-sharing-username-and-password.jpg)
+
+## 换到外网再试
+
+让另一台 Mac 断开家里的 Wi-Fi，连手机热点，接入家庭 VPN。重新打开“屏幕共享”，输入家里那台 Mac 的内网地址。上面的截图是旧界面，连接时用自己的内网地址。
+
+- **在家就连不上**，先看家里那台 Mac 是否醒着、地址有没有变、当前账号是否在允许访问的名单里。
+- **在家正常，出门就连不上**，检查 VPN 是否允许访问 Mac 所在的家庭网段。酒店网络和家里用了同一段地址时，可以换手机热点对比。
+- **能看到登录窗口，却进不了桌面**，先核对家里那台 Mac 上的用户名和共享权限。
+
+如果以前做过端口映射，检查光猫和路由器，别把屏幕共享、数据库或 NAS 管理端口留在公网上。退出 VPN 后，外网设备应无法再通过这条专用路径连接。
+
+## 能连上，但画面卡
+
+先用相同分辨率滚动同一份文档。在家也卡，就把电脑挪近路由器，或者接上网线再试。只有出门才卡，再看家庭宽带的上传速度和连接延迟。
+
+我家当时办的是千兆宽带，实测下载能到 75 MB/s，上传只有 5.8 MB/s。远程看桌面，家里的 Mac 要把画面发出来，这时得看上传那一项。
+
+![](/media/remotely-control-the-home-computer/image.png)
+
+调整路由器和电脑的位置后，我用 NetSpot 看了看电脑所在位置的 Wi-Fi 信号。
+
+![](/media/remotely-control-the-home-computer/wifi-netspot.jpg)
+
+如果两台 Mac 都支持 [Apple 的高性能模式](https://support.apple.com/zh-cn/guide/remote-desktop/apdf8e09f5a9/mac)，可以在“屏幕共享”里把连接类型改成“高性能”。我试下来，动画更流畅，色彩也好一些。
+
+![](/media/remotely-control-the-home-computer/Screen-Sharing-with-High-Performance.jpg)
+
+## 以前的公网访问实验
+
+早期我还试过公网 IPv4、端口映射和动态域名解析（DDNS）。上面的屏幕共享用家庭 VPN 就行，这些步骤可以跳过。
+
+<details>
+<summary>光猫地址和端口映射的测试记录</summary>
 
 先在家庭网关的状态页查看运营商分配的地址。按 [RFC 6598](https://www.rfc-editor.org/rfc/rfc6598)，运营商共享地址段是 `100.64.0.0/10`，仅凭地址以 `100.` 开头无法判断。需要公网地址时，先向运营商核实本地套餐和接入方式。
 
 ![](/media/remotely-control-the-home-computer/光猫公网IP.jpg)
 
-下面是早期办理和测试记录。不同地区能否办理、如何生效，要看运营商实际答复。
-
-此时通过命令行访问`curl -4 ip.sb`可以看到，出口IP地址也变成入口一样的IP地址了。
+当时我用下面的命令查看宽带出口地址，和光猫显示的公网地址一致。
 
 ```bash
 feei@Feeis-Work-Macbook ~ % curl -4 ip.sb
 122.xxx.xxx.xxx
 ```
 
-## Map a Internal Service Port to a Public IP
-
-你的公网IP是指向你的光猫的，而你的光猫并没有开启任何服务，甚至ICMP也是禁用的。因此你如果尝试`ping`你的公网IP地址，会发现无法联通。
-
-```bash
-feei@Feeis-Work-Macbook ~ % ping 122.xxx.xxx.xxx
-PING 122.xxx.xxx.xxx: 56 data bytes
-Request timeout for icmp_seq 0
-Request timeout for icmp_seq 1
-Request timeout for icmp_seq 2
-Request timeout for icmp_seq 3
-Request timeout for icmp_seq 4
-^C
---- 122.xxx.xxx.xxx ping statistics ---
-6 packets transmitted, 0 packets received, 100.0% packet loss
-```
-
-需要登录光猫，使用端口映射功能，将公网 IP 的端口映射到你家中局域网某台电脑的指定端口上。
-
-需要注意，大部分人是光猫（192.168.1.1）下接路由器（192.168.1.2），路由器（192.168.31.1）下接电脑（192.168.31.100）的网络架构。这种情况下，光猫往往和电脑不在一个网段上，如果直接在光猫上配置端口映射会提示不在一个网段无法配置。
-
-可以通过让路由器变成中继模式，这时光猫（192.168.1.1）、路由器（192.168.1.9）、电脑（192.168.1.22）就都在一个网段内。
-
-此时登录光猫，将 7788 端口映射到电脑 IP 的 7788 端口上，即可实现通过互联网访问局域网内的某个端口服务。
+当时光猫没有回应 `ping`，我改用临时网页测试。如果光猫和路由器都做地址转换，端口映射就涉及两层。把路由器改成中继，可以让电脑和光猫处在同一网段。截图里映射的 7788 是当时的测试端口。
 
 ![](/media/remotely-control-the-home-computer/光猫端口映射.jpg)
 
-要注意，电信运营商并不允许在家用宽带上搭建网站等服务，因此常见的80、8080、443等Web服务端口是被封禁了。
-
-要注意将电脑的IP由DHCP更改为静态IP，以防止下次连接时自动分配新的局域网IP，导致端口转发失败。也可以通过UPnP（Universal Plug and Play，通用即插即用）来自动实现手动配置IP和端口映射的效果。甚至还可以通过将某台电脑IP加入到光猫中的DMZ配置中，实现将这台电脑全部端口开放到互联网IP上。
-
-## Test the Connectivity Public IP’s Port
-
-在光猫上配置完端口映射后，会有各种原因导致无法访问你想访问的端口。因此需要有个简便的方式验证端口连通性，以及更方便的排查是哪一层原因。
-
-下面是历史连通性测试。临时 Web 服务可能公开启动目录中的文件，不要在个人目录或项目目录启动，也不要把测试服务直接开放给公网。验证屏幕共享时，直接在专用网络内测试已授权的共享服务即可。
+下面是旧日志。临时服务会列出启动目录里的文件，重做局域网测试时要用空目录，限制监听地址和访问范围，不向公网开放。
 
 ```bash
 ➜  ~ python3 -m http.server --bind 0.0.0.0 7788
@@ -70,25 +79,14 @@ Serving HTTP on 0.0.0.0 port 7788 (http://0.0.0.0:7788/) ...
 122.xxx.xxx.xxx - - [01/Nov/2024 20:23:28] "GET / HTTP/1.1" 200 -
 ```
 
-先在本地通过不同IP看看是否都可以顺利访问
+三条记录分别来自本机、局域网设备和外网。当时用家里的 Wi-Fi 访问公网地址不通，换成 4G 却能访问。要验证外网体验，最好直接换到外网测试。
 
-- `127.0.0.1:7788`能访问则表示你的服务是正常运转的。
-- `192.168.1.22:7788`能访问则表示光猫到你电脑的网络是正常的。
-- 外部能收到响应，只说明这次连接成功，不能证明访问控制有效。
-  - 核实网关地址是否属于运营商共享地址段，并向运营商确认上游是否还有地址转换。
-  - **确认光猫上的端口映射配置是正确的** 。包括源端口/目的端口是否一致，目的IP是否是你电脑局域网IP。
-  - **更换端口再尝试下** 。常见的80/8080/443等Web端口会被电信封禁，尝试将端口改成五位的（比如10022）。
-  - **尝试通过4G等其他网络访问公网IP和端口** 。不知什么原因，我这里就是局域网内访问公网IP是不通的，但通过4G访问公网IP和端口是可以的。
+</details>
 
-网络通了之后，把对应服务的端口映射出去，就可以在任何地方通过互联网使用家里电脑上的任何服务了，比如NAS、数据库等，也可以远程控制家中电脑，访问里面的文件、照片等，不用背着电脑到处跑了。
+<details>
+<summary>宽带地址变化时，怎样更新 DNS 记录</summary>
 
-## Using DDNS to Automatically update the domain to the IP
-
-因为家用宽带的公网IP不是固定的，经常会发生变化。一旦变了之后，在外部原来的IP就无法访问了，新的IP地址又不能及时知道。
-
-因此需要在家里宽带的公网IP发生变化的时候能够知道，可以搞个域名解析过去，IP发生变化的时候更新域名解析记录。
-
-这里写个简单的Python程序，主要逻辑是获取当前IPv4类型的IP地址，如果地址发生变化，则更新域名（`ddns.feei.cn`）的DNS A记录IP地址。
+宽带重新拨号后，公网 IPv4 地址可能变化。下面是我当时用的 Python 脚本，定期读取出口地址，发现变化就更新 DNSPod 里的 A 记录。域名解决的是地址变化问题，访问权限还得单独控制。
 
 ```python
 #!/usr/bin/env python
@@ -193,62 +191,11 @@ if __name__ == '__main__':
         print(f'{current_time} error: get public ip failed ({ipv4})')
 ```
 
-并通过cron每分钟定时运行，并记录日志。
+当时用 cron 每分钟检查一次，运行结果写入日志。
 
 ```bash
 crontab -e
 * * * * * /Path to you project/.venv/bin/python3.9 /Path to you project/ddns.py >> /Path to you project/ddns.log 2>&1
 ```
 
-这样我就只需要记住`ddns.feei.cn`这个域名，就可以在任何地方通过互联网，访问家中电脑的任何服务了。
-
-## Using VNC Remotely Control Home Computer
-
-在家里的 Mac 上按 [Apple 屏幕共享说明](https://support.apple.com/guide/mac-help/turn-screen-sharing-on-or-off-mh11848/mac)启用服务，只允许指定用户访问。先用局域网里的另一台设备验证连接和退出。
-
-![](/media/remotely-control-the-home-computer/image.jpg)
-![](/media/remotely-control-the-home-computer/image-1.jpg)
-
-外出时，先连接自己有权使用的家庭 VPN，再用屏幕共享访问 Mac 的内网名称或地址。下面保留旧界面截图，地址栏以实际专用网络为准。
-
-![](/media/remotely-control-the-home-computer/screen-sharing.jpg)
-![](/media/remotely-control-the-home-computer/screen-sharing-username-and-password.jpg)
-
-## Improves speed
-
-### Network layer
-
-#### Home Broadband
-
-- >=500Mbps
-
-![](/media/remotely-control-the-home-computer/image.png)
-
-*1000Mbps，实际下载能达到75MB/s，上传速度能达到5.8MB/s。*
-
-#### Improves phsicis speed
-
-- 使用光猫入户
-- 使用>=CAT7e网线
-- 使用支持>=Wi-Fi6路由器
-- 优化电脑和和路由器的位置使得电脑端接收Wi-Fi信号强度>=30dBm
-
-![](/media/remotely-control-the-home-computer/wifi-netspot.jpg)
-
-*通过调整路由器和电脑的位置，优化Wi-Fi信号强度在-30dBm以内*
-
-#### 检查专用网络的延迟
-
-保持画面内容和显示分辨率一致，分别在局域网和远程专用网络里滚动同一份文档。只有远程时明显卡顿，再检查家庭上行带宽和连接延迟。不要为提速而开放公网屏幕共享端口。
-
-### Open High Performance Mode
-
-如果你希望进一步提升远程控制体验，且服务端和客户端都是Apple Silicon M芯片，可升级最新macOS系统，使用[High Performance模式](https://support.apple.com/zh-cn/guide/remote-desktop/apdf8e09f5a9/mac)，在色彩、帧率以及响应速度上会有大幅变化，将拥有非常高清和流畅的体验。
-
-![](/media/remotely-control-the-home-computer/Screen-Sharing-with-High-Performance.jpg)
-
-*Screen Sharing.app中将Screen Sharing Type改为High Performance*
-
-再来看看效果，明显色彩上、动画效果上、流畅度上要好很多。
-
-最后做一次反向检查。退出家庭 VPN，确认路由器没有给屏幕共享保留公网映射，再从外部网络核实原来的专用地址已不可达。重新连接 VPN 后，用获准的账号确认能恢复访问。
+</details>
