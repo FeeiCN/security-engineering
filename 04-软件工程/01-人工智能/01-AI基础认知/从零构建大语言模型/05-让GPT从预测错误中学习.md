@@ -130,14 +130,11 @@ description: 交叉熵衡量下一 token 预测，梯度和优化器更新参数
 
 一旦选出不同 token，下一轮输入就变了，模型会重新打分，后续文字也可能渐渐分开。所以即使模型参数和提示相同，只要使用随机采样，多次生成也可能不同。
 
-第五章给随机采样增加两个常用控制：
+第五章用两个参数控制随机采样。
 
-| 生成设置 | 控制什么 |
-| --- | --- |
-| `temperature`（温度） | 让候选之间的选择倾向更集中或更分散 |
-| `top_k` | 只允许分数最高的 k 个候选参与选择 |
+`temperature`（温度）影响候选之间的概率分布。温度越低，高分候选越占优势；温度越高，低分候选越容易被抽到，跑题的风险也可能增加。在仓库的[增强版生成函数](https://github.com/rasbt/LLMs-from-scratch/blob/f49cad747931fe6af0a7d2802cd480d1c1a0ec8e/ch05/01_main-chapter-code/gpt_generate.py)中，`temperature=0` 表示直接选最高分，不进行随机采样。
 
-低温使高分候选更占优势；高温让较低分候选更容易被抽到，也可能增加跑题风险。在仓库的[增强版生成函数](https://github.com/rasbt/LLMs-from-scratch/blob/f49cad747931fe6af0a7d2802cd480d1c1a0ec8e/ch05/01_main-chapter-code/gpt_generate.py)中，`temperature=0` 表示直接选最高分，不进行随机采样。`top_k=2` 则先排除第三名及以后的候选，再在留下的范围内选择。
+`top_k` 决定哪些候选能参与抽样，只保留分数最高的 k 个。设为 `top_k=2`，上例就只剩“放在”和“递给”，“举起”不会被选中。
 
 ```text
 模型根据当前上下文给所有候选打分

@@ -20,13 +20,11 @@ published_at: '2026-11-19'
 
 [Rapid7 的披露](https://www.rapid7.com/blog/post/ve-cve-2026-123007-critical-nginx-http-2-integer-underflow-leads-to-rce-fixed/)给出了针对特定 Linux 容器环境的验证结果和公开 PoC。[Wiz](https://www.wiz.io/blog/nginx-http2-rce-vulnerabilities)也独立验证了代码执行，但在披露时选择保留自己的样例。[CISA 在 CVE 记录中的评估](https://cveawg.mitre.org/api/cve/CVE-2026-123007)标注于 2026 年 11 月 18 日，状态为 `none`。这一时点的记录不能用来否定研究方已公开的材料，也不能把实验室结果当成真实入侵。
 
-NGINX 官方安全公告给出的开源版本范围如下：
+按 NGINX 官方安全公告，开源版（NGINX Open Source）可按以下范围核对：
 
-| 状态 | NGINX Open Source 版本 |
-| --- | --- |
-| 受影响 | 1.9.5 至 1.30.6、1.31.0 至 1.31.8 |
-| 已修复 | 1.30.7 及以上稳定版、1.31.9 及以上主线版 |
-| 不受这条路径影响 | 1.9.4 及更早版本，尚未包含 NGINX HTTP/2 实现 |
+- **受影响**：1.9.5 至 1.30.6、1.31.0 至 1.31.8。
+- **已修复**：稳定版 1.30.7 及以上，主线版 1.31.9 及以上。
+- **不受这条路径影响**：1.9.4 及更早版本，当时 NGINX 尚未实现 HTTP/2。
 
 NGINX Plus 使用不同的版本体系，应按 [F5 K000163926](https://my.f5.com/manage/s/article/K000163926) 核对具体修订版本。已经结束技术支持的版本未被 F5 全部评估，不能把“公告未列出”解释为不受影响。
 
