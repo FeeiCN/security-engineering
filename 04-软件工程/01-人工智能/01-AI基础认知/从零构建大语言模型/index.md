@@ -9,7 +9,7 @@ description: 沿七章学习笔记，从文字编码、注意力与 GPT 结构�
 
 # 从零构建大语言模型
 
-这组笔记按 Sebastian Raschka 的《Build a Large Language Model (From Scratch)》前七章梳理 GPT 的工作过程，面向能阅读简单程序、希望先理解概念和数据流的读者。它与[模型训练与推理](/model-training-inference)的概览互补，按下面的顺序逐步展开。
+这七篇笔记跟着 Sebastian Raschka 的《Build a Large Language Model (From Scratch)》搭一个 GPT。想先看全貌，读[模型训练与推理](/model-training-inference)。想动手推一遍，准备一句短句就够了。
 
 读前三章时，拿一句短句做笔记。第一章写下你猜的下一个词，第二章标出实际的 token 边界，第三章画出预测时允许参考的位置。到了第四、五章，记下哪个步骤给候选 token 打分，哪个步骤会改变参数。最后两章换用同一条短信，分别写出分类器应返回的标签和指令模型应生成的回复，比较两种训练目标。
 

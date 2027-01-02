@@ -7,11 +7,11 @@ last_reviewed: '2026-07-10'
 
 # Plan-and-Execute 模式
 
-Plan-and-Execute 适合目标明确、步骤存在依赖，但执行路径可能被新信息改变的任务。Planner 先生成可检查的步骤，Executor 按依赖执行；某个观察推翻计划假设后，Replanner 只修改尚未完成的部分。
+计划第一步是复现问题，打开测试才发现，现有夹具根本传不进返回地址。已经查过的代码要重查吗？修复和验收要推迟到哪一步？
 
 本文用一个仓库缺陷贯穿全程：用户从 `/settings` 发起登录，登录成功后却跳到首页。入口把已校验的地址写入 `session['return_to']`，回调却读取 `session['next_path']`，最终使用了默认路径 `/`。
 
-单个步骤内部仍然沿用 [ReAct 模式](/react-agent-loop) 的 `Action -> Observation`：模型提出一次行动，宿主执行工具并返回观察。Plan-and-Execute 在它外面增加计划、依赖、完成条件和 Replan，不再重复介绍工具循环。
+每一步仍按[ReAct 模式](/react-agent-loop)执行。Plan-and-Execute 额外保存步骤之间的依赖和通过条件。新证据推翻了某个前提，就重排受影响的步骤，保留仍然有效的结果。
 
 ## 先定义任务契约
 
@@ -123,7 +123,7 @@ limits:
 
 ## 按依赖执行 Action 与 Observation
 
-这里沿用全系列术语：Action 是模型提交的**行动请求**，Observation 先作为**未验证观察**保存；只有测试或确定性检查满足 `done_when` 后，事实才进入宿主维护的**权威状态**。`done_when` 由**外部验证**判定，全部 `required_checks` 则来自任务开始前写定的**完成标准**。
+模型提议做什么，记作 Action。工具返回了什么，记作 Observation。执行器要检查 `done_when`，才能把这一步标为完成。
 
 执行器先选出所有依赖已完成的 `pending` 步骤，再为当前步骤运行 Action。工具返回值被记录为 Observation，完成检查器用 `done_when` 判断步骤能否进入 `completed`。
 
@@ -159,7 +159,7 @@ Observation (obs-inspect-1):
 
 前三项确认了故障的数据流和现有安全边界，第四项推翻了初始计划的前提。`inspect` 已达到自己的 `done_when`，因此保持 `completed`；`reproduce` 依赖的测试前提不存在，需要进入 Replan。
 
-Observation 只是带来源的记录。只有代码检查、测试结果或其他确定性检查满足 `done_when` 后，观察验证器才把相应内容提交到 `facts`。模型说“已经复现”不能替代失败测试，Replanner 也不能通过新计划补写事实。
+原始观察先留在运行记录里。只有经过检查的结果才能写入 `facts`。例如，重排计划时可以增加一个测试步骤，却不能把尚未运行的测试写成“已复现”。
 
 ## 观察改变后触发 Replan
 
