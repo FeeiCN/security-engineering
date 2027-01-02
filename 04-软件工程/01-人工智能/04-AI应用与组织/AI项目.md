@@ -7,11 +7,11 @@ description: 通过开源项目和真实实践，检验 AI 技术是否解决了
 
 # AI 项目
 
-## 研究方法
+## 下一位同事能改动它吗
 
 比较两个生成演示文稿的项目，可以给它们同一份材料。打开交付文件改一个标题，再替换一张图。如果整页只是位图，预览再漂亮，下一位同事改一个数字也得重做。如果用途只是会场播放，就把字体、投影可读性和导出稳定性排在前面。使用者还要改稿时，才把逐项编辑列为硬条件。
 
-研究 AI 开源项目，先看它处在什么层，再看它有没有真的解决生产里的关键环节。Star 只能说明关注度，不能说明可用性。
+选项目时，我会先找出最费时间的那一步，再去看哪类工具能接手。
 
 - **模型层**：本地运行、推理加速、量化、服务化，例如 [Ollama](https://github.com/ollama/ollama)、[vLLM](https://github.com/vllm-project/vllm)
 - **工作流层**：把模型接到任务循环、工具调用和编排系统，例如 [LangGraph](https://github.com/langchain-ai/langgraph)、[OpenHands](https://github.com/OpenHands/OpenHands)
@@ -19,18 +19,13 @@ description: 通过开源项目和真实实践，检验 AI 技术是否解决了
 - **编辑器与终端层**：让 AI 直接进入开发工作区，例如 [Continue](https://github.com/continuedev/continue)
 - **协议层**：把模型和外部工具、数据源接起来，例如 [MCP](https://github.com/modelcontextprotocol/modelcontextprotocol)
 
-判断一个项目值不值得追，重点看四件事：
-
-- 是否卡住了关键链路，替代了最重的那一步人工操作
-- 是否有清晰的安装方式、API、示例和文档
-- 是否持续活跃，release、issue 和 PR 的处理是否稳定
-- 是否沉淀了自己的工作流或数据，而不只是依附某个更强模型
+拿一份实际材料跑通示例，再换一份缺字段或格式不同的材料。卡住时，翻安装说明、版本记录和相关 Issue，看团队自己能不能定位问题、退回可用版本。
 
 ## FEEI.CN
 
-[FEEI.CN](https://github.com/FeeiCN/FEEI.CN) 是本站的源码，基于 Docusaurus + Markdown 构建的个人知识站点，内容涵盖健康幸福、事业有成、财务自由、人生丰富四个方向。
+[FEEI.CN](https://github.com/FeeiCN/FEEI.CN) 是本站的源码。文章用 Markdown 写，Docusaurus 把它们编译成网页。
 
-开发、内容更新、功能迭代全部通过 Claude Code 完成，AI Coding 100%。部署链路：提交代码 → GitHub Action 构建 → Nginx 提供静态文件。
+拿改一篇文章做例子。助手可以起草和修改，文档检查能找出部分格式与链接问题，构建能暴露页面编译错误。至于文中的数字算得对不对、经历有没有被改写，得回到资料和原稿去核对。
 
 ## slide-writer
 
@@ -59,7 +54,3 @@ description: 通过开源项目和真实实践，检验 AI 技术是否解决了
 - 翻译缓存与请求节流，降低接口压力
 - 自动隐藏广告推文
 - 右键菜单支持：选中文字或图片一键发送到 Grok 分析
-
-## 如何继续看
-
-开源 AI 项目不是同一条赛道上的竞争者。`Ollama`、`vLLM`、`RAGFlow`、`LangGraph`、`OpenHands`、`Continue`、`MCP` 分别落在模型、知识、工作流、开发环境和协议的不同层，重点不是谁更“热”，而是谁更接近真实工作流里的瓶颈位置。

@@ -1,27 +1,17 @@
 ---
 slug: /ai-coding
 icon: code-xml-icon
-description: AI Coding 的交付物应是范围受限、经过测试且可审查的补丁；任务契约、仓库上下文和外部验证决定协作质量。
+description: 以登录后回错页面为例，写清任务范围，用回归测试和代码差异验收修改。
 last_reviewed: '2026-09-23'
 ---
 
 # AI Coding
 
-AI Coding 的目标是让模型在真实仓库中产生**可运行、可验证、可审查**的改动。一次完整任务通常会经过读取、定位、编辑、测试和差异审查，具体工具能力和授权方式则因产品而异。
-
-下文用“修复用户登录后被错误重定向的 Bug”作为贯穿案例。
-
-## AI Coding 适合什么任务
-
-最容易取得稳定结果的任务，通常有明确范围和可执行验收，例如修复能复现的 Bug、增加小功能、补测试、重复性重构和文档同步。
-
-以下任务需要更密集的人工判断：成功标准尚不清楚的架构决策，缺少测试的大范围改写，以及会影响生产数据、账号、权限或对外服务的操作。可验证性越低，任务就越应该被拆小。
+从设置页发起登录，完成后却回到首页。把这句话交给 Agent，比“修一下登录”多了两条能写进测试的信息，用户从哪里来、最后该去哪里。
 
 ## 准备一个可验证的小任务
 
-“登录有问题”可以先改写成“从设置页发起登录，完成后应回到设置页，实际却回到首页”。先确认这个现象，再决定要不要把原因写进任务说明。下面的例子假设已经检查过入口和回调。若还没读到相关代码，就先把两处字段名列为待查，别把猜测写成修复要求。
-
-任务开始前，先写一份短契约：
+下面的例子假设已经核对过入口和回调。如果还没看代码，先写复现步骤和预期结果，把原因留给排查。
 
 ```text
 目标：修复登录入口写入 session['return_to']、回调误读 session['next_path'] 的问题。
@@ -31,8 +21,6 @@ AI Coding 的目标是让模型在真实仓库中产生**可运行、可验证�
 禁区：不更新依赖，不改数据库，不部署。
 验证：运行指定测试、全量测试和构建命令。
 ```
-
-“帮我修一下登录”会把问题范围、正确行为和验收方式都留给模型猜测。任务契约不需要很长，但应让开发者和 Agent 可以用同一标准判断是否完成。
 
 ## 让 Agent 先理解仓库
 
@@ -46,97 +34,21 @@ AI Coding 的目标是让模型在真实仓库中产生**可运行、可验证�
 
 规则文件只保留跨任务稳定的约定。当前 Bug 的临时细节放在任务描述中，大日志和大文件按需读取，避免一次把整个仓库塞进上下文。详见[上下文工程](/context-engineering)。
 
-## 上下文工程：Invariant → Routing → Knowledge
+## 仓库规则放在哪里
 
-随着模型判断能力提高，项目上下文不应只增不减。Thariq 在总结 Claude Code 新一代模型实践时披露，Anthropic 对部分新模型删除了 Claude Code System Prompt 中超过 80% 的内容，而其编码评测没有观察到可测量损失。这是特定产品和模型上的内部结果，不能直接外推为“Prompt 越短越好”；更值得复用的是：**定期验证历史约束是否仍然必要。**([Thariq](https://x.com/trq212/status/2080710971228918066))
+在 FEEI.CN，`AGENTS.md` 只写全局约束和任务入口。遇到写作任务再读相应的 Skill，具体案例放在参考资料里。同一条规则只维护一份，否则改完一处，Agent 还可能从另一处读到旧要求。
 
-仓库级上下文可以分成三层：
+例如，登录后该回哪一页属于这次任务。哪些目录不能改属于仓库约束。怎样判断回跳正确，最适合写进回归测试。
 
-```text
-Invariant
-   ↓
-Routing
-   ↓
-Knowledge / Skill / Reference
-```
+## 哪些步骤交给程序
 
-**Invariant** 只保存跨任务稳定且必须始终成立的硬约束，例如禁止修改生成物、必须执行的质量门、明确的安全和权限边界。能由测试、Lint、权限系统或 Harness 强制的规则，优先放进机器控制，而不是反复写成自然语言。
+从测试报告里筛选失败项、去重、按模块统计，用脚本就够了。两个失败是否出自同一个原因，才需要结合代码判断。工具接口要写清输入、返回值和失败条件，示例留给容易误解的情况。参见 [OpenAI GPT-5.6 Model Guidance](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6)。
 
-**Routing** 告诉 Agent “遇到什么任务去哪里找”，不复制知识本身。例如文档维护读取写作 Skill，前端任务读取设计约定，发布任务读取 Release Checklist。根规则文件因此可以保持很轻。
-
-**Knowledge / Skill / Reference** 保存真正的领域知识、复杂流程、Rubric、测试、设计稿和实现参考，并按任务渐进加载。详细内容不因为“未来也许有用”就全部预置进 Context。
-
-这也意味着 **Context Duplication 是一种技术债**。同一规则如果同时存在于 System Prompt、`AGENTS.md`、Skill 和 Tool Description，迟早会出现版本漂移和冲突。更稳的原则是：
-
-> **One rule, one owner; reference it elsewhere.**
-
-FEEI.CN 当前让 `AGENTS.md` 作为 Agent 入口规则的单一来源；更细的任务知识通过路由进入独立 Skill，而不是复制到多个入口文件。
-
-### Interface 比示例更值得长期维护
-
-旧模型经常需要大量 Tool Call 示例；模型能力提高后，示例有时反而会把探索限制在示例覆盖的路径里。工具应该优先通过 Schema 表达语义：清晰的参数名、枚举、前置条件、返回状态和错误类型，让 Agent 能从接口本身理解可做什么。
-
-示例仍然有价值，但应主要用于容易误解的边界行为，而不是替代接口设计。工具行为发生变化时，也只需要修改 Tool Contract，而不是寻找散落在多个 Prompt 中的调用范例。
-
-### 从“提示步骤”转向“定义授权与成功”
-
-OpenAI 的 GPT-5.6 官方 Guidance 与 Claude 5 的方向高度一致：模型对用户意图的理解增强后，通常不需要把每一步操作都写进 Prompt；更应该明确 **Domain Context、Hard Constraints、Approval Boundaries 和 Success Criteria**。OpenAI 也建议减少重复指令和示例，并通过代表性 Eval 验证精简后的 Prompt，而不是假定“越短越好”。([OpenAI GPT-5.6 Model Guidance](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6))
-
-因此任务上下文可以进一步区分：
-
-```text
-Goal / Intent
-    ↓
-Relevant Context
-    ↓
-Hard Constraints
-    ↓
-Autonomy & Approval Boundary
-    ↓
-Required Evidence
-    ↓
-Success Criteria
-```
-
-其中最容易被忽略的是 **Autonomy Boundary**。只写“需要时先问我”会让 Agent 在安全的本地读取、编辑和测试上反复暂停；完全不写又可能让 Agent 把“修复代码”外推成 Push、Deploy 或外部写入。更好的方式是明确：哪些低风险、可回滚、任务范围内的动作可以连续执行，哪些外部、破坏性、付费或扩大 Scope 的动作必须停在 Authority Gate。
-
-这和前面的 Human-at-the-authority-boundary 是同一原则在 Prompt 层的实现：**Prompt 不负责微观遥控 Agent，而负责定义它的自主空间和停止边界。**
-
-### 按任务形状选择 Model Loop 还是 Program Loop
-
-GPT-5.6 的 Programmatic Tool Calling 又补充了一个重要的 Harness 设计判断：并非每一个工具步骤都需要模型重新思考。对于过滤、Join、排序、去重、聚合、格式校验等**有界且确定性的中间处理**，可以让程序一次处理多个工具结果；如果每个结果都可能改变下一步语义判断、需要审批或最终必须保留原生证据，则应回到模型直接调用。([OpenAI GPT-5.6 Model Guidance](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6))
-
-可以把 Agent 执行拆成两种 Loop：
-
-> **Model Loop：Observation → Judgment → Action**
-
-> **Program Loop：Input → Deterministic Transform → Structured Output**
-
-设计时问的不是“能不能让 Agent 调这个工具”，而是：
-
-> **这一阶段是否真的需要新的模型判断？**
-
-如果不需要，就尽量下沉成程序、Schema、Query 或 Validator；如果需要，就保留 Model Loop，并让模型看到足够的原始证据。两者之间应有明确 Handoff，避免程序和模型重复完成同一工作。
-
-这进一步强化了 Harness 的职责：**让模型只处理需要判断的不确定性，把确定性尽可能固化成代码。**
-
-### 定期偿还 Prompt Debt
-
-项目规则、Skill 和 Prompt 都应该像代码一样接受删除。模型升级、工具能力增强、测试补齐或 Harness 获得新的确定性控制后，旧的自然语言规则可能已经变成冗余约束。
-
-可以周期性检查：
-
-- 这条规则仍然防止真实失败吗？
-- 是否已经由测试、Schema、权限或工具本身保证？
-- 是否与另一处规则重复或冲突？
-- 删除后 Eval 是否退化？
-- 它属于全局 Invariant，还是应该下沉到特定 Skill？
-
-上下文优化因此不是“把 Prompt 写得越来越完整”，而是持续寻找**完成同样任务所需的最小充分上下文**。
+规则也要做回归测试。挑几次曾经出错的任务，删掉与工具检查重复的提示，观察相同错误会不会重现。[Thariq](https://x.com/trq212/status/2080710971228918066) 记录了 Claude Code 团队精简系统提示的实验。
 
 ## 把工作原则写成可执行规则
 
-“先想清楚再动手”给出了方向，却没有告诉 Agent 什么时候该停下来、该查什么。以本文的登录回跳为例，可以用这条规则指导排查。“如果任务没有说明登录后应去哪里，先查已有需求、路由实现和测试。仍无法判断预期行为，且不同答案会改变测试时，再向用户确认。”这条规则有触发条件、明确动作和停止边界，事后也能检查 Agent 是否做到了。
+“先想清楚再动手”没有说清何时该停。可以改成“如果任务没说登录后该去哪，先查需求、路由和测试。三者不一致，且会改变验收结果时，再请用户确认。”
 
 龙海在 2026 年 11 月 20 日的文章里，用这种写法把十二条知识工作常识改成 Agent 可以执行的规则，并注明思路来自 Light 的专栏。下面按交付过程整理这些规则，便于在编程任务里选用。[龙海原文](https://x.com/longhaiqwe123/status/2123784333018456547) · [Light《知识工作者的普世智慧》](https://xiaobot.net/p/universal-wisdom) · [来源 Issue #1033](https://github.com/FeeiCN/FEEI.CN/issues/1033)
 

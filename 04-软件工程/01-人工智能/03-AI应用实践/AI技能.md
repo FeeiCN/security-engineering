@@ -1,39 +1,22 @@
 ---
 slug: /ai-skill
 icon: stack-icon
-description: Skill 应封装经过验证的重复方法：从登录回跳修复提炼 repo-bugfix，并用触发描述、权限边界、未知 Bug 验收和版本回归保证可复用性。
+description: Diagnoses and fixes reproducible bugs in existing code repositories. Use when expected and actual behavior differ, a local test fails, or a user requests a minimal verified patch. Excludes deployments, production incidents, and tasks requiring secrets.
 last_reviewed: '2026-07-10'
 ---
 
 # AI Skill
 
-前一篇 [ReAct 模式](/react-agent-loop) 用测试和源码证据定位了登录回跳 Bug：登录入口把目标页面写入 `session['return_to']`，回调却读取 `session['next_path']`，于是取到默认值 `/`。修复时统一会话键、补回归测试、运行项目验证并检查差异，结果得到外部证据确认。
-
-这次把已经奏效的修复方法提炼成 `repo-bugfix` Skill，不再展开 Agent 如何逐步选择行动。以后遇到根因未知的新 Bug，Agent 可以复用同一套质量要求，同时仍根据新证据决定具体读取和修改哪些文件。
-
-Skill 只收录经过验证、值得重复的方法。登录回跳案例可以产生候选流程；候选流程还要通过未参与编写的新 Bug 验收，才能成为可依赖的版本。
+[ReAct 模式](/react-agent-loop) 里的登录回跳问题修好了。下次遇到表单保存失败，照着上次的文件名去找，多半会查错地方。能复用的是定位问题、补测试和检查改动的方法。
 
 ## 判断是否值得创建
 
-连续两次修复登录回跳时，改过的文件可能完全不同。真正能复用的是先记录期望落点、复现跳转、再核对最后到达的页面。把“修改某个回调文件”写死在流程里，碰到前端路由问题就会把调查带偏。验收这条 Skill 时，换一个由路由引起的回跳问题，观察它会不会仍然要求改回调文件。
-
-先检查任务是否同时满足四个条件：
-
-- **会重复出现**：输入和根因会变化，但任务目标长期相似，例如持续处理仓库中的可复现 Bug。
-- **存在稳定步骤**：多个成功案例都经历复现、缩小范围、最小修改、回归测试、运行验证和差异检查。
-- **结果可以验收**：测试退出码、类型检查、构建结果和 Git 差异能从模型之外判断任务是否完成。
-- **权限可以收窄**：任务可以限定在当前仓库，不需要生产凭证、部署权限或不受控的外部操作。
-
-一次性问题、仍在频繁变化的流程、只能靠主观感受判断的结果，都适合先保留为任务笔记。首次成功也只说明方法值得继续测试，不能直接证明它适用于同类任务。
-
-`repo-bugfix` 的复用单位是修复纪律，不是登录模块知识。下面这些内容应保留：
+把两次修复记录放在一起，划掉文件名、字段名和这次的根因。剩下的步骤如果经常用、能验收，而且能在当前仓库的权限内完成，就可以写成 `repo-bugfix`。
 
 ```text
 复现故障 → 限定相关范围 → 最小修改 → 补回归测试
           → 运行验证 → 检查完整 diff → 提交结果
 ```
-
-`return_to`、`next_path`、`src/auth/login.ts`、`src/auth/callback.ts` 等事故细节不进入主流程。把这些名字写死后，Skill 在新的缓存、表单或权限 Bug 上会沿着错误方向搜索。
 
 ## 建立最小目录
 
@@ -106,7 +89,7 @@ metadata:
 Report the reproduced behavior, verified root cause, changed files, regression test, validation commands and results, remaining risk, and any skipped check.
 ```
 
-这份主文件只定义稳定流程。它不会规定先搜索哪个文件，也不会嵌入完整的 [ReAct 循环](/react-agent-loop)、[Plan-and-Execute 算法](/plan-and-execute-loop) 或 [Harness](/harness-engineering) 状态机。Agent 运行时负责选择行动和维护状态，Skill 只提供反复验证过的做事方法与验收要求。
+[ReAct 循环](/react-agent-loop)和[Plan-and-Execute 算法](/plan-and-execute-loop)决定下一步怎么走，[Harness](/harness-engineering)管理运行状态。这里的 Skill 只写修复流程和验收要求。
 
 ## 把机械动作放进脚本
 
@@ -200,5 +183,3 @@ Skill 的验收任务不能参与它的编写。登录回跳案例已经出现�
 一次只针对已复现的失败做最小修改，然后运行两组测试：触发该修改的新保留案例，以及此前已经通过的回归案例。新版本只有在目标失败消失、旧任务没有退化、权限边界未放宽时才被接受。
 
 版本号可以保存在 `metadata.version`，Git 记录保存实际差异和评审历史。可以采用常见的版本约定：措辞修正增加补丁版本；新增兼容步骤或可选资源增加次版本；输入、输出或权限契约发生不兼容变化时增加主版本。版本号只标识变更，验证记录才说明这个版本是否值得使用。
-
-完成后的 `repo-bugfix` 应满足以下条件：目录通过当前 Agent 实现的格式检查；触发描述能覆盖目标 Bug 并排除生产操作；主流程只含已验证方法；脚本可独立运行；参考资料来源明确；至少一个未见过的 Bug 和既有回归案例通过相同验收标准。
