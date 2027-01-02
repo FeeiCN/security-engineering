@@ -21,26 +21,21 @@ published_at: '2027-01-01'
 
 **先处理允许外部请求进入 RSC 解码器的服务，尤其是能访问生产数据的实例。** 预览站和旧部署如果共用生产凭据，也要一起处理。只发布静态文件的站点没有服务端解码进程，可以从这次应急升级中排除。
 
-下表根据 React 公告整理，资料截至 2027 年 1 月 1 日，适用于 `react-server-dom-webpack`、`react-server-dom-parcel` 和 `react-server-dom-turbopack` 三个包。
+根据 React 公告，截至 2027 年 1 月 1 日，`react-server-dom-webpack`、`react-server-dom-parcel` 和 `react-server-dom-turbopack` 三个包受 CVE-2025-55182 影响的版本及各分支首次修复版本如下：
 
-| 分支 | 受影响版本 | 首次修复 CVE-2025-55182 |
-|---|---|---|
-| 19.0 | 19.0.0 | 19.0.1 |
-| 19.1 | 19.1.0、19.1.1 | 19.1.2 |
-| 19.2 | 19.2.0 | 19.2.1 |
+- **19.0**：19.0.0 受影响，19.0.1 首次修复。
+- **19.1**：19.1.0、19.1.1 受影响，19.1.2 首次修复。
+- **19.2**：19.2.0 受影响，19.2.1 首次修复。
 
 框架可能自带 RSC 实现。只看顶层的 `react` 版本，可能漏掉内置副本，也分不清哪些依赖只在构建时用到。
 
 ### 同样运行 Next.js 15，为什么结论会不同
 
-假设两个站点都部署了 Next.js 15.0.4。甲站只使用 Pages Router。乙站使用 App Router，在 Node.js 服务端接收 RSC 请求。按 [Next.js 官方公告](https://nextjs.org/blog/CVE-2025-66478)，甲站不受这一漏洞影响，乙站需要更新。混用两套路由的项目要逐条查，别只看首页。
+假设两个站点都部署了 Next.js 15.0.4。甲站只使用 Pages Router。乙站使用 App Router，在 Node.js 服务端接收 RSC 请求。按 [Next.js 官方公告](https://nextjs.org/blog/CVE-2025-66478)，甲站不受这一漏洞影响，乙站需要更新。
 
-| 部署情况 | 针对 React2Shell 的判断 |
-|---|---|
-| 仅使用 Pages Router，或该路由只在 Edge Runtime 执行 | 不受影响 |
-| Next.js 13.x、14.x 稳定版 | 不受影响。14.3.0-canary.77 及之后的 14.x 预览版另查 |
-| 使用 App Router 的 15.0 至 15.5 稳定分支 | 各分支首次修复版依次为 15.0.5、15.1.9、15.2.6、15.3.6、15.4.8、15.5.7 |
-| 使用 App Router 的 16.0 稳定分支 | 首次修复版为 16.0.7 |
+**混用两套路由的项目要逐条查，别只看首页。** 只在 Edge Runtime 执行的路由不受影响。Next.js 13.x 和 14.x 稳定版也不受影响，但 14.3.0-canary.77 及之后的 14.x 预览版要单独核对。
+
+使用 App Router 的项目，15.0 至 15.5 各稳定分支首次修复 React2Shell 的版本依次为 15.0.5、15.1.9、15.2.6、15.3.6、15.4.8、15.5.7。16.0 稳定分支首次修复的版本是 16.0.7。
 
 ## 自查方法
 
@@ -110,11 +105,11 @@ JavaScript 读取属性时，会先查对象自身，再沿原型链查找。假
 
 [React 19.2.1 的 `getOutlinedModel`](https://github.com/facebook/react/blob/v19.2.1/packages/react-server/src/ReactFlightReplyServer.js#L839-L891)在读取下一段路径前，先判断当前值是否为内部的 `ReactPromise`。如果是，它先处理数据块的状态。
 
-| 当前状态 | 解码器采取的动作 | 账单地址例子 |
-|---|---|---|
-| `RESOLVED_MODEL` | 先调用 `initializeModelChunk`，再检查新的状态 | 地址数据到了，还要还原其中的引用 |
-| `PENDING` 或 `BLOCKED` | 调用 `waitForReference` 保存待填位置和剩余路径，返回等待结果 | 地址还没到，或它引用的其他数据还没准备好 |
-| `INITIALIZED` | 取出已还原的值，再继续查找 | 现在可以从地址对象中读取城市 |
+以账单地址为例，地址数据到了，里面的引用可能还没还原。此时状态为 `RESOLVED_MODEL`，解码器先调用 `initializeModelChunk`，再检查新的状态。
+
+如果地址还没到，或它引用的其他数据还没准备好（`PENDING` 或 `BLOCKED`），解码器会调用 `waitForReference` 保存待填位置和剩余路径，返回等待结果。
+
+等地址还原完成（`INITIALIZED`），解码器就可以取出地址对象，继续查找城市。
 
 把对象里一个普通字段取名为 `status`，并不会让它通过这里的 `instanceof ReactPromise` 判断。前面介绍的 JavaScript 异步约定解释了方法为什么可能被调用，这里的检查则决定 React 何时按自己的内部数据块处理。
 
